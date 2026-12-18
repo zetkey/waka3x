@@ -84,6 +84,7 @@ const icons = {
   Link2,
   LoaderCircle,
   Lock,
+  LogIn,
   LogOut,
   Mail,
   Menu,
