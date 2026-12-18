@@ -119,6 +119,34 @@ Copy snapshots off the machine as well — they protect against losing the disk:
 0 4 * * * rsync -a /opt/wakapi/deploy/backups/ backup@example.com:/backups/wakapi/
 ```
 
+## WakaTime OAuth 2 integration
+
+Wakapi can relay heartbeats to the official WakaTime service and import WakaTime
+history via OAuth 2. This is separate from OIDC login: it is configured per
+Wakapi account under **Settings → Integrations → WakaTime**.
+
+1. Create an OAuth app at <https://wakatime.com/apps>.
+2. Set its callback URL to:
+
+   ```
+   <WAKAPI_PUBLIC_URL>/settings/oauth/wakatime/callback
+   ```
+
+   For the default local deployment this is
+   `http://localhost:3001/settings/oauth/wakatime/callback`.
+3. Put the generated credentials into `deploy/.env`:
+
+   ```
+   WAKAPI_WAKATIME_CLIENT_ID=<client id>
+   WAKAPI_WAKATIME_CLIENT_SECRET=<client secret>
+   ```
+
+4. Apply the change with `./deploy.sh update` (or restart the container with the
+   new environment). The **Connect with WakaTime** button appears under
+   Settings → Integrations once both values are set.
+
+The client id and secret stay in `.env` and are never committed.
+
 ## HTTPS
 
 Wakapi should run behind a reverse proxy (Caddy, nginx, Traefik). Set in `.env`:
