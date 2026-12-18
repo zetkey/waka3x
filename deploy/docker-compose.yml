@@ -1,0 +1,36 @@
+# Ready-to-use Wakapi deployment (SQLite + persistent volume).
+#
+#   cd deploy && ./deploy.sh init && ./deploy.sh up
+#
+# Settings live in deploy/.env (created by ./deploy.sh init).
+# The image is built from the source tree one level up, so the running
+# instance always matches this checkout (incl. local commits).
+services:
+  wakapi:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: wakapi:local
+    pull_policy: never
+    init: true
+    container_name: wakapi
+    restart: unless-stopped
+    ports:
+      - "${WAKAPI_BIND_ADDR:-0.0.0.0}:${WAKAPI_HOST_PORT:-3000}:3000"
+    environment:
+      ENVIRONMENT: prod
+      WAKAPI_LISTEN_IPV4: "0.0.0.0"
+      WAKAPI_DB_TYPE: sqlite3
+      WAKAPI_DB_NAME: /data/wakapi.db
+      WAKAPI_PUBLIC_URL: "${WAKAPI_PUBLIC_URL:-http://localhost:3000}"
+      WAKAPI_INSECURE_COOKIES: "${WAKAPI_INSECURE_COOKIES:-true}"
+      WAKAPI_ALLOW_SIGNUP: "${WAKAPI_ALLOW_SIGNUP:-true}"
+      WAKAPI_PASSWORD_SALT: "${WAKAPI_PASSWORD_SALT:?run ./deploy.sh init first}"
+      WAKAPI_COOKIE_KEY: "${WAKAPI_COOKIE_KEY:?run ./deploy.sh init first}"
+    volumes:
+      - wakapi-data:/data
+    # healthcheck is inherited from the image (/app/healthcheck -> /api/health)
+
+volumes:
+  wakapi-data:
+    name: wakapi-data

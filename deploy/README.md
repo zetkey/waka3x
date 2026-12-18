@@ -1,0 +1,117 @@
+# Wakapi deployment
+
+Self-contained Docker Compose setup for this checkout. Builds the image from the
+source tree, so the running instance always includes the local commits (the
+published `ghcr.io/muety/wakapi` image does **not**).
+
+Data lives in the Docker volume `wakapi-data` (SQLite at `/data/wakapi.db`).
+
+## Quick start (new server)
+
+```bash
+git clone <this repo> && cd wakapi/deploy
+./deploy.sh init     # creates .env with a random password salt + cookie key
+vi .env              # set WAKAPI_PUBLIC_URL, and WAKAPI_HOST_PORT if 3000 is taken
+./deploy.sh up       # build, start, wait until healthy
+```
+
+The UI is then on `http://<server>:3000`. Create the first account there.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `./deploy.sh init` | Creates `.env` with generated `WAKAPI_PASSWORD_SALT` and `WAKAPI_COOKIE_KEY` |
+| `./deploy.sh up` | Builds the image, starts the container, waits for `/api/health` |
+| `./deploy.sh update` | Rebuilds from the current source and recreates the container |
+| `./deploy.sh down` | Stops and removes the container; the data volume is kept |
+| `./deploy.sh backup` | Consistent snapshot of the database into `backups/` |
+| `./deploy.sh restore backups/<file>.db` | Replaces the database with a backup |
+| `./deploy.sh logs` | Follows container logs |
+| `./deploy.sh status` | Container state and health |
+
+## Updating to a new version
+
+```bash
+git pull
+./deploy.sh update
+```
+
+`update` rebuilds the image and recreates the container; the database volume and
+`.env` are untouched. Back up first if the release notes mention migrations:
+
+```bash
+./deploy.sh backup
+```
+
+## Where the data lives
+
+The database is a single SQLite file in the Docker volume `wakapi-data`:
+
+| Where | Path |
+|---|---|
+| In the container | `/data/wakapi.db` |
+| On the host | `/var/lib/docker/volumes/wakapi-data/_data/wakapi.db` |
+
+The host path is only valid on a plain Linux Docker install. The portable way to
+reach the file is through the volume: `docker run --rm -v wakapi-data:/data
+alpine ls -l /data`.
+
+## Backups
+
+`./deploy.sh backup` takes a consistent snapshot using SQLite's own online
+backup API. The instance **stays up** while it runs, and the snapshot is
+written to `backups/wakapi-<timestamp>.db`. The 10 most recent snapshots are
+kept, older ones are deleted.
+
+The app runs SQLite in WAL mode, so a backup does not block the running
+instance and vice versa. Should a long-running write (e.g. importing a large
+WakaTime data dump) still hold the lock, `backup` retries three times before
+giving up — a snapshot that fails does not touch the live database.
+
+To restore:
+
+```bash
+./deploy.sh restore backups/wakapi-20250101-120000.db
+```
+
+`restore` stops the instance, replaces the database file and starts the
+instance again.
+
+### Scheduling
+
+`backup` is non-interactive and safe to run from cron. Use an absolute path:
+
+```cron
+30 3 * * * /opt/wakapi/deploy/deploy.sh backup >> /opt/wakapi/deploy/backup.log 2>&1
+```
+
+Copy snapshots off the machine as well — they protect against losing the disk:
+
+```cron
+0 4 * * * rsync -a /opt/wakapi/deploy/backups/ backup@example.com:/backups/wakapi/
+```
+
+## HTTPS
+
+Wakapi should run behind a reverse proxy (Caddy, nginx, Traefik). Set in `.env`:
+
+```
+WAKAPI_PUBLIC_URL=https://stats.example.com
+WAKAPI_INSECURE_COOKIES=false
+```
+
+and bind the app to localhost only:
+
+```
+WAKAPI_BIND_ADDR=127.0.0.1
+```
+
+## Notes
+
+* `WAKAPI_PASSWORD_SALT` is the password-hash pepper. Changing it invalidates all
+  existing passwords, so never regenerate it after the first start.
+* `WAKAPI_COOKIE_KEY` is base64-encoded and must decode to at least 32 bytes.
+  Keep it stable, otherwise sessions and cookies break on every restart.
+* More configuration options: see the table in the top-level `README.md`.
+* SMTP for password-reset mails can be enabled in `.env` (see `.env.example`).

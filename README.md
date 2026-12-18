@@ -103,6 +103,18 @@ docker compose up -d
 
 If you prefer to persist data in a local directory while using SQLite as the database, make sure to set the correct `user` option in the Docker Compose configuration to avoid permission issues.
 
+#### Deploy bundle (`deploy/`)
+
+This fork ships a ready-to-use deployment bundle in [`deploy/`](deploy/README.md): it
+builds the image from this checkout (the published `ghcr.io/muety/wakapi` image
+does not contain the local commits), keeps the SQLite database in a Docker
+volume, and adds `init` / `up` / `update` / `backup` / `restore` commands plus a
+cron-friendly backup.
+
+```bash
+cd deploy && ./deploy.sh init && ./deploy.sh up
+```
+
 ### 🧑‍💻 Option 4: Compile and run from source
 
 ```bash

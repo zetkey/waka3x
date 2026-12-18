@@ -7,6 +7,7 @@ wakapi
 Dockerfile
 compose.yml
 .dockerignore
+deploy/
 .git*
 node_modules/
 testing/

@@ -114,5 +114,6 @@ func postgresConnectionString(config *dbConfig) string {
 }
 
 func sqliteConnectionString(config *dbConfig) string {
-	return fmt.Sprintf("%s?busy_timeout=10000&journal_mode=wal", config.Name)
+	// the driver only honours "_pragma=" params, plain "journal_mode=wal" is silently ignored
+	return fmt.Sprintf("%s?_pragma=busy_timeout(10000)&_pragma=journal_mode(wal)", config.Name)
 }

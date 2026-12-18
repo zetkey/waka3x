@@ -292,7 +292,7 @@ func (suite *ConfigTestSuite) TestSqliteConnectionString() {
 		Dialect: "sqlite3",
 	}
 	suite.True(strings.HasPrefix(sqliteConnectionString(c), c.Name))
-	suite.Contains(strings.ToLower(sqliteConnectionString(c)), "journal_mode=wal")
+	suite.Contains(strings.ToLower(sqliteConnectionString(c)), "_pragma=journal_mode(wal)")
 }
 
 func (suite *ConfigTestSuite) TestPublicNetUrl() {
