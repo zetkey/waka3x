@@ -60,6 +60,36 @@ function initPasswordToggles(): void {
   });
 }
 
+const SIDEBAR_COLLAPSED_KEY = "wakapi-ui-sidebar-collapsed";
+
+function initSidebarCollapse(sidebar: HTMLElement): void {
+  const button = $("#ui-sidebar-collapse");
+  if (!button) return;
+  const links = $$<HTMLAnchorElement>(".ui-nav-link", sidebar);
+  const apply = (collapsed: boolean): void => {
+    document.documentElement.classList.toggle("ui-sidebar-collapsed", collapsed);
+    const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    button.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+    links.forEach((link) => {
+      const text = link.querySelector(".ui-sidebar-label")?.textContent?.trim();
+      if (collapsed && text) link.title = text;
+      else link.removeAttribute("title");
+    });
+  };
+  apply(document.documentElement.classList.contains("ui-sidebar-collapsed"));
+  button.addEventListener("click", () => {
+    const collapsed = !document.documentElement.classList.contains("ui-sidebar-collapsed");
+    apply(collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
+    } catch {
+      // ignore storage failures
+    }
+  });
+}
+
 export function initSidebar(): void {
   const sidebar = $("#ui-sidebar");
   if (!sidebar) return;
@@ -72,6 +102,7 @@ export function initSidebar(): void {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeSidebar();
   });
+  initSidebarCollapse(sidebar);
 }
 
 function initActiveNav(): void {

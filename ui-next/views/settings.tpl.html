@@ -6,7 +6,7 @@
 <a href="#main-content" class="ui-skip-link">Skip to content</a>
 {{ template "ui-app-nav.tpl.html" . }}
 {{ template "ui-app-backdrop.tpl.html" . }}
-<div class="lg:pl-64">
+<div class="ui-content">
     {{ template "ui-topbar.tpl.html" . }}
     {{ template "ui-alerts.tpl.html" . }}
 
@@ -14,7 +14,7 @@
         <h1 class="mb-6 text-2xl font-bold sm:text-3xl">Settings</h1>
 
         <div class="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-            <nav class="ui-card h-fit p-2 lg:sticky lg:top-24" aria-label="Settings sections">
+            <nav class="ui-card h-fit min-w-0 p-2 lg:sticky lg:top-24" aria-label="Settings sections">
                 <div role="tablist" class="flex gap-1 overflow-x-auto lg:flex-col">
                     <button type="button" role="tab" data-tab="account" class="tab justify-start whitespace-nowrap">Account</button>
                     <button type="button" role="tab" data-tab="data" class="tab justify-start whitespace-nowrap">Data</button>
@@ -322,7 +322,7 @@
                                 {{ end }}
                                 <details class="dropdown dropdown-end ml-auto">
                                     <summary class="btn btn-ghost btn-xs gap-1"><i data-lucide="plus" class="size-3.5"></i> Add</summary>
-                                    <form action="settings" method="post" class="dropdown-content z-50 mt-1 flex w-64 gap-1 rounded-[var(--ui-radius-field)] border border-base-300/70 bg-base-100 p-2 shadow-[var(--ui-shadow-md)]">
+                                    <form action="settings" method="post" class="dropdown-content z-50 mt-1 flex w-64 gap-1 rounded-[var(--ui-radius-field)] border border-base-300/70 bg-base-100 p-2 ui-elevated">
                                         <input type="hidden" name="action" value="add_label">
                                         <input type="hidden" name="value" value="{{ $label.Key }}">
                                         <label class="sr-only" for="label-project-{{ $i }}">Project</label>

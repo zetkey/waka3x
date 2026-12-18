@@ -1,1 +1,1 @@
-"use strict";(()=>{var t="wakapi-ui-theme",a=["light","dark","cupcake","emerald","dracula","sunset"];try{let e=localStorage.getItem(t);e&&a.includes(e)&&(document.documentElement.dataset.theme=e)}catch{}})();
+"use strict";(()=>{var t="wakapi-ui-theme",a=["light","dark","cupcake","emerald","dracula","sunset"],c="wakapi-ui-sidebar-collapsed";try{let e=localStorage.getItem(t);e&&a.includes(e)&&(document.documentElement.dataset.theme=e),localStorage.getItem(c)==="1"&&document.documentElement.classList.add("ui-sidebar-collapsed")}catch{}})();

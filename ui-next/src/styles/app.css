@@ -7,12 +7,12 @@
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-    --ui-radius-box: 1rem;
+    --ui-radius-box: 0.75rem;
     --ui-radius-field: 0.75rem;
     --ui-radius-pill: 9999px;
 
-    --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
-    --ui-shadow-md: 0 4px 12px rgb(0 0 0 / 0.1), 0 2px 4px rgb(0 0 0 / 0.06);
+    --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 8px -2px rgb(0 0 0 / 0.08);
+    --ui-shadow-md: 0 2px 4px rgb(0 0 0 / 0.05), 0 10px 24px -8px rgb(0 0 0 / 0.12);
     --ui-shadow-glow: 0 0 0 1px color-mix(in oklch, oklch(var(--p)) 25%, transparent), 0 8px 24px color-mix(in oklch, oklch(var(--p)) 18%, transparent);
 
     --ui-duration-fast: 150ms;
@@ -135,13 +135,30 @@
     @apply max-w-5xl mx-auto px-4 sm:px-6 py-8;
   }
 
+  .ui-content {
+    transition: padding-left var(--ui-duration-base) var(--ui-ease);
+  }
+  @media (min-width: 1024px) {
+    .ui-content {
+      padding-left: 16rem;
+    }
+    html.ui-sidebar-collapsed .ui-content {
+      padding-left: 4.5rem;
+    }
+  }
+
   .ui-card {
-    @apply bg-base-100 border border-base-300/70 rounded-[var(--ui-radius-box)] shadow-[var(--ui-shadow-sm)];
-    transition: transform var(--ui-duration-fast) var(--ui-ease), box-shadow var(--ui-duration-fast) var(--ui-ease);
+    @apply bg-base-100 border border-base-300/80 rounded-[var(--ui-radius-box)];
+    box-shadow: var(--ui-shadow-sm);
+    transition: transform var(--ui-duration-fast) var(--ui-ease), box-shadow var(--ui-duration-fast) var(--ui-ease), border-color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .ui-elevated {
+    box-shadow: var(--ui-shadow-md);
   }
 
   .ui-card-hover:hover {
-    @apply -translate-y-0.5;
+    @apply -translate-y-0.5 border-base-300;
     box-shadow: var(--ui-shadow-md);
   }
 
@@ -151,11 +168,79 @@
 
   .ui-sidebar {
     @apply fixed inset-y-0 left-0 z-40 w-64 bg-base-100 border-r border-base-300/70 transform -translate-x-full lg:translate-x-0;
-    transition: transform var(--ui-duration-base) var(--ui-ease);
+    transition: transform var(--ui-duration-base) var(--ui-ease), width var(--ui-duration-base) var(--ui-ease);
   }
 
   .ui-sidebar-open {
     @apply translate-x-0;
+  }
+
+  .ui-sidebar-collapse-closed {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    html.ui-sidebar-collapsed .ui-sidebar {
+      width: 4.5rem;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-head {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-logo {
+      display: none;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-nav-link {
+      justify-content: center;
+      gap: 0;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-resources {
+      margin-top: 1rem;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-theme-row {
+      justify-content: center;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-theme-switcher > button {
+      width: 2rem;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-theme-switcher > button > span {
+      display: none;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-theme-switcher .dropdown-content {
+      left: calc(100% + 0.5rem);
+      right: auto;
+      top: auto;
+      bottom: 0;
+      margin: 0;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-user {
+      flex-direction: column;
+      gap: 0.5rem;
+      background: transparent;
+      padding: 0;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-collapse-open {
+      display: none;
+    }
+    html.ui-sidebar-collapsed .ui-sidebar .ui-sidebar-collapse-closed {
+      display: block;
+    }
   }
 
   .ui-nav-link {

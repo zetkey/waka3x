@@ -6,7 +6,7 @@
 <a href="#main-content" class="ui-skip-link">Skip to content</a>
 {{ template "ui-app-nav.tpl.html" .SharedLoggedInViewModel }}
 {{ template "ui-app-backdrop.tpl.html" .SharedLoggedInViewModel }}
-<div class="lg:pl-64">
+<div class="ui-content">
     {{ template "ui-topbar.tpl.html" .SharedLoggedInViewModel }}
     {{ template "ui-alerts.tpl.html" . }}
 
@@ -54,7 +54,7 @@
                         <span id="ui-timepicker-label" class="hidden sm:inline">{{ .From | date }} – {{ .To | ceildate | date }}</span>
                         <i data-lucide="chevron-down" class="size-3.5"></i>
                     </button>
-                    <ul class="dropdown-content menu menu-sm z-50 mt-2 w-64 rounded-[var(--ui-radius-field)] border border-base-300/70 bg-base-100 p-2 shadow-[var(--ui-shadow-md)]">
+                    <ul class="dropdown-content menu menu-sm z-50 mt-2 w-64 rounded-[var(--ui-radius-field)] border border-base-300/70 bg-base-100 p-2 ui-elevated">
                         <li><button type="button" data-interval="today">Today <kbd class="kbd kbd-sm">D</kbd></button></li>
                         <li><button type="button" data-interval="yesterday">Yesterday <kbd class="kbd kbd-sm">E</kbd></button></li>
                         <li><button type="button" data-interval="week">This Week <kbd class="kbd kbd-sm">W</kbd></button></li>
