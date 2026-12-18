@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="setup" class="min-h-screen">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ if .User }}
+{{ template "ui-app-nav.tpl.html" . }}
+{{ template "ui-app-backdrop.tpl.html" . }}
+<div class="lg:pl-64">
+    {{ template "ui-topbar.tpl.html" . }}
+    {{ template "ui-alerts.tpl.html" . }}
+{{ else }}
+{{ template "ui-public-nav.tpl.html" . }}
+{{ template "ui-alerts.tpl.html" . }}
+{{ end }}
+<main id="main-content" class="{{ if .User }}ui-page-shell{{ else }}ui-public-shell{{ end }} flex-1">
+    <div class="mb-8 max-w-2xl">
+        <h1 class="text-2xl font-bold sm:text-3xl">Setup Instructions</h1>
+        <p class="mt-2 text-sm text-base-content/70">Get started tracking your coding time with Wakapi in just a few steps – simple and easy!</p>
+    </div>
+
+    <ol class="grid gap-4">
+        <li class="ui-card flex gap-4 p-5">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content font-bold">1</span>
+            <div>
+                <h2 class="font-semibold">Install the WakaTime plugin</h2>
+                <p class="mt-1 text-sm text-base-content/70">First step is to download and install the WakaTime plugin into your editor or IDE. Available for Visual Studio Code, PyCharm, IntelliJ, Neovim and many more – even Chrome or Firefox are supported.</p>
+                <a href="https://wakatime.com/plugins" target="_blank" rel="noreferrer noopener" class="btn btn-primary btn-sm mt-3 gap-2">
+                    <i data-lucide="download" class="size-4"></i> Download Plugin
+                </a>
+            </div>
+        </li>
+        <li class="ui-card flex gap-4 p-5">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content font-bold">2</span>
+            <div class="min-w-0 flex-1">
+                <h2 class="font-semibold">Update your config</h2>
+                <p class="mt-1 text-sm text-base-content/70">After having installed one or more IDE plugins, you will have to adapt the WakaTime config file in your home directory.</p>
+                <p class="mt-2 text-sm">
+                    <span class="font-semibold">On Linux / macOS: <span class="font-mono font-normal">~/.wakatime.cfg</span></span><br>
+                    <span class="font-semibold">On Windows: <span class="font-mono font-normal">%USERPROFILE%\.wakatime.cfg</span></span>
+                </p>
+                <p class="mt-2 text-sm text-base-content/70">Open the file with your favorite editor and adapt the API URL and -key like this:</p>
+                <div class="ui-code mt-3 relative">
+                    <button type="button" class="btn btn-ghost btn-xs absolute right-2 top-2 gap-1" data-copy="#ui-config-block" aria-label="Copy config">
+                        <i data-lucide="copy" class="size-3.5"></i>
+                    </button>
+                    <pre id="ui-config-block" class="whitespace-pre-wrap">[settings]
+{{ if .User }}api_url = {{ getPublicUrl }}{{ getBasePath }}/api
+api_key = {{ .ApiKey }}{{ else }}api_url = https://wakapi.dev/api
+api_key = &lt;put your api key here&gt;{{ end }}</pre>
+                </div>
+                {{ if .User }}
+                <div class="mt-2 flex items-center gap-2 text-xs text-base-content/60">
+                    <span>API key</span>
+                    <span id="ui-api-key-value" class="font-mono">{{ .ApiKey }}</span>
+                    <button type="button" class="btn btn-ghost btn-xs gap-1" data-copy="#ui-api-key-value"><i data-lucide="copy" class="size-3.5"></i> Copy</button>
+                </div>
+                {{ end }}
+            </div>
+        </li>
+        <li class="ui-card flex gap-4 p-5">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content font-bold">3</span>
+            <div>
+                <h2 class="font-semibold">Start coding!</h2>
+                <p class="mt-1 text-sm text-base-content/70">You're done! Restart your editor or IDE and jump straight into coding. After a short while, you will see your coding activity appear on the dashboard, providing detailed project insights and statistics about your favorite editor, operating system, programming language and more.</p>
+                {{ if .User }}
+                <a href="summary" class="btn btn-primary btn-sm mt-3 gap-2"><i data-lucide="layout-dashboard" class="size-4"></i> Go to Dashboard</a>
+                {{ else }}
+                <a href="login" class="btn btn-primary btn-sm mt-3 gap-2"><i data-lucide="log-in" class="size-4"></i> Log in</a>
+                {{ end }}
+            </div>
+        </li>
+    </ol>
+</main>
+{{ if .User }}</div>{{ end }}
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

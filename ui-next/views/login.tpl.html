@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="login" class="min-h-screen flex flex-col">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ template "ui-public-nav.tpl.html" . }}
+{{ template "ui-alerts.tpl.html" . }}
+
+<main id="main-content" class="ui-public-shell flex flex-1 items-center">
+    <div class="grid w-full gap-8 lg:grid-cols-2 lg:items-stretch">
+        <section class="ui-card hidden flex-col justify-between p-8 lg:flex">
+            <div>
+                <span class="ui-pill badge-primary mb-4">
+                    <i data-lucide="activity" class="size-3.5"></i>
+                    Wakapi
+                </span>
+                <h2 class="text-3xl font-bold leading-tight">Your coding time,<br>beautifully measured.</h2>
+                <p class="mt-4 text-sm text-base-content/70">
+                    Log in to see your dashboard, project breakdowns, leaderboards and integrations. First time here?
+                    Check out the <a href="setup" class="link">setup instructions</a>.
+                </p>
+            </div>
+            <ul class="mt-8 space-y-3 text-sm text-base-content/80">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-success"></i> Self-hosted and open-source</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-success"></i> Compatible with WakaTime clients</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="size-4 text-success"></i> Detailed projects, languages and editors</li>
+            </ul>
+        </section>
+
+        <section class="ui-card w-full p-6 sm:p-8 lg:max-w-md lg:justify-self-end">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold">Welcome back</h1>
+                <p class="mt-1 text-sm text-base-content/70">Log in to continue using Wakapi.</p>
+            </div>
+
+            <div id="login-error" class="alert alert-error mb-4 hidden text-sm" role="alert" data-ui-alert>
+                <i data-lucide="info" class="size-5 shrink-0"></i>
+                <span id="login-error-text"></span>
+            </div>
+
+            {{ if not .DisableLocalAuth }}
+            <form action="login" method="post" class="mb-6 space-y-4">
+                <div>
+                    <label for="username" class="mb-1 block text-sm font-medium">Username</label>
+                    <input class="ui-input" type="text" id="username" autocomplete="username" name="username" placeholder="Username" minlength="1" required autofocus>
+                </div>
+                <div>
+                    <div class="mb-1 flex items-center justify-between">
+                        <label for="password" class="block text-sm font-medium">Password</label>
+                        <a href="reset-password" class="link text-xs">Forgot password?</a>
+                    </div>
+                    <div class="relative">
+                        <input class="ui-input pr-11" type="password" id="password" autocomplete="current-password" name="password" placeholder="Password" minlength="6" required>
+                        <button type="button" class="btn btn-ghost btn-sm btn-square absolute right-1 top-1/2 -translate-y-1/2" data-password-toggle="#password" aria-label="Show password">
+                            <i data-lucide="eye" class="size-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    {{ if .AllowSignup }}
+                    <a href="signup" class="btn btn-ghost btn-sm">Sign up</a>
+                    {{ else }}
+                    <a class="btn btn-ghost btn-sm" disabled title="The administrator of this instance has disabled sign up." aria-disabled="true">Sign up</a>
+                    {{ end }}
+                    <button type="submit" class="ui-btn-primary">Log in</button>
+                </div>
+            </form>
+            {{ end }}
+
+            {{ if not .DisableWebAuthn }}
+            <div class="mb-6 border-t border-base-300/70 pt-5">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/60">Passkey</p>
+                <form action="webauthn/login" method="post">
+                    <input type="hidden" name="assertion_json" id="webauthn_assertion_json">
+                    <button type="button" id="webauthn_login" class="btn btn-outline w-full gap-2">
+                        <i data-lucide="key-round" class="size-4"></i>
+                        Login with passkey
+                    </button>
+                </form>
+            </div>
+            {{ end }}
+
+            {{ if len .OidcProviders }}
+            <div class="border-t border-base-300/70 pt-5">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/60">Single Sign-On</p>
+                <div class="flex flex-col gap-2">
+                    {{ range $provider := .OidcProviders }}
+                    <a href="oidc/{{ $provider.Name | lower }}/login" class="btn btn-outline w-full gap-2">
+                        <i data-lucide="key-round" class="size-4"></i>
+                        Login with {{ $provider.DisplayName }}
+                    </a>
+                    {{ end }}
+                </div>
+            </div>
+            {{ end }}
+        </section>
+    </div>
+</main>
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

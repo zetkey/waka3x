@@ -1,0 +1,23 @@
+{{ if or .Error .Success .Warning }}
+<div class="space-y-2 px-4 pt-4 sm:px-6 lg:px-8 no-print">
+    {{ if .Error }}
+    <div class="alert alert-error shadow-sm" role="alert" data-ui-alert>
+        <i data-lucide="info" class="size-5 shrink-0"></i>
+        <span class="text-sm font-medium">Error: {{ .Error | capitalize }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" data-ui-dismiss aria-label="Dismiss"><i data-lucide="x" class="size-4"></i></button>
+    </div>
+    {{ else if .Success }}
+    <div class="alert alert-success shadow-sm" role="status" data-ui-alert>
+        <i data-lucide="check" class="size-5 shrink-0"></i>
+        <span class="text-sm font-medium">{{ .Success | capitalize }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" data-ui-dismiss aria-label="Dismiss"><i data-lucide="x" class="size-4"></i></button>
+    </div>
+    {{ else if .Warning }}
+    <div class="alert alert-warning shadow-sm" role="alert" data-ui-alert>
+        <i data-lucide="info" class="size-5 shrink-0"></i>
+        <span class="text-sm font-medium">Warning: {{ .Warning | capitalize }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" data-ui-dismiss aria-label="Dismiss"><i data-lucide="x" class="size-4"></i></button>
+    </div>
+    {{ end }}
+</div>
+{{ end }}

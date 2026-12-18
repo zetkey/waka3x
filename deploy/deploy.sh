@@ -39,9 +39,19 @@ if [ -n "${WSL_DISTRO_NAME:-}" ] && ! command -v docker-credential-desktop.exe >
 fi
 
 if docker compose version >/dev/null 2>&1; then
-  compose() { docker compose -f "$COMPOSE_FILE" $([ -f "$ENV_FILE" ] && echo "--env-file $ENV_FILE") "$@"; }
+  compose() {
+    local args=(-f "$COMPOSE_FILE")
+    [ "${WAKAPI_UI:-legacy}" = "next" ] && args+=(-f docker-compose.ui.yml)
+    [ -f "$ENV_FILE" ] && args+=(--env-file "$ENV_FILE")
+    docker compose "${args[@]}" "$@"
+  }
 elif command -v docker-compose >/dev/null 2>&1; then
-  compose() { docker-compose -f "$COMPOSE_FILE" $([ -f "$ENV_FILE" ] && echo "--env-file $ENV_FILE") "$@"; }
+  compose() {
+    local args=(-f "$COMPOSE_FILE")
+    [ "${WAKAPI_UI:-legacy}" = "next" ] && args+=(-f docker-compose.ui.yml)
+    [ -f "$ENV_FILE" ] && args+=(--env-file "$ENV_FILE")
+    docker-compose "${args[@]}" "$@"
+  }
 else
   echo "docker compose is required but not installed" >&2
   exit 1
@@ -53,7 +63,13 @@ die()  { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 
 load_env() {
   [ -f "$ENV_FILE" ] || die "no $ENV_FILE found, run: ./deploy.sh init"
+  local ui_override="${WAKAPI_UI:-}"
   set -a; . "./$ENV_FILE"; set +a
+  if [ -n "$ui_override" ]; then export WAKAPI_UI="$ui_override"; fi
+  case "${WAKAPI_UI:-legacy}" in
+    legacy|next) ;;
+    *) die "WAKAPI_UI must be 'legacy' or 'next'" ;;
+  esac
 }
 
 gen_secret() {

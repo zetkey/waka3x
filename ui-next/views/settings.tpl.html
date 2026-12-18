@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="settings" class="min-h-screen">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ template "ui-app-nav.tpl.html" . }}
+{{ template "ui-app-backdrop.tpl.html" . }}
+<div class="lg:pl-64">
+    {{ template "ui-topbar.tpl.html" . }}
+    {{ template "ui-alerts.tpl.html" . }}
+
+    <main id="main-content" class="ui-page-shell">
+        <h1 class="mb-6 text-2xl font-bold sm:text-3xl">Settings</h1>
+
+        <div class="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+            <nav class="ui-card h-fit p-2 lg:sticky lg:top-24" aria-label="Settings sections">
+                <div role="tablist" class="flex gap-1 overflow-x-auto lg:flex-col">
+                    <button type="button" role="tab" data-tab="account" class="tab justify-start whitespace-nowrap">Account</button>
+                    <button type="button" role="tab" data-tab="data" class="tab justify-start whitespace-nowrap">Data</button>
+                    <button type="button" role="tab" data-tab="permissions" class="tab justify-start whitespace-nowrap">Permissions</button>
+                    <button type="button" role="tab" data-tab="integrations" class="tab justify-start whitespace-nowrap">Integrations</button>
+                    {{ if .SubscriptionsEnabled }}
+                    <button type="button" role="tab" data-tab="subscription" class="tab justify-start whitespace-nowrap">Subscription</button>
+                    {{ end }}
+                    <button type="button" role="tab" data-tab="api_keys" class="tab justify-start whitespace-nowrap">API Keys</button>
+                    <button type="button" role="tab" data-tab="danger_zone" class="tab justify-start whitespace-nowrap text-error">Danger Zone</button>
+                </div>
+            </nav>
+
+            <div class="min-w-0">
+                <!-- account -->
+                <section data-tab-panel="account" class="space-y-4">
+                    <form action="settings" method="post" class="ui-card space-y-5 p-5">
+                        <input type="hidden" name="action" value="update_user">
+                        <h2 class="text-lg font-semibold">Account</h2>
+
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="select-timezone">Time Zone</label>
+                                <p class="mt-1 text-sm text-base-content/60">Time zone you are located in. Relevant for displaying daily statistics.</p>
+                            </div>
+                            <select name="location" id="select-timezone" class="ui-select"
+                                    data-current-location="{{ .User.Location }}">
+                                <option value="Local" {{ if or (eq .User.Location "") (eq .User.Location "Local") }}selected{{ end }}>Local server time</option>
+                                {{ if and .User.Location (ne .User.Location "Local") }}
+                                <option value="{{ .User.Location }}" selected>{{ .User.Location }}</option>
+                                {{ end }}
+                            </select>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="select-start-of-week">Start of Week</label>
+                                <p class="mt-1 text-sm text-base-content/60">Choose which day your week starts on. This affects "This Week" and "Last Week" intervals.</p>
+                            </div>
+                            <select name="start_of_week" id="select-start-of-week" class="ui-select">
+                                <option value="0" {{ if eq .User.StartOfWeek 0 }}selected{{ end }}>Sunday</option>
+                                <option value="1" {{ if eq .User.StartOfWeek 1 }}selected{{ end }}>Monday</option>
+                                <option value="2" {{ if eq .User.StartOfWeek 2 }}selected{{ end }}>Tuesday</option>
+                                <option value="3" {{ if eq .User.StartOfWeek 3 }}selected{{ end }}>Wednesday</option>
+                                <option value="4" {{ if eq .User.StartOfWeek 4 }}selected{{ end }}>Thursday</option>
+                                <option value="5" {{ if eq .User.StartOfWeek 5 }}selected{{ end }}>Friday</option>
+                                <option value="6" {{ if eq .User.StartOfWeek 6 }}selected{{ end }}>Saturday</option>
+                            </select>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="email">E-Mail Address</label>
+                                <p class="mt-1 text-sm text-base-content/60">Optional in general, but required for weekly reports and for resetting your password.</p>
+                            </div>
+                            <input type="email" id="email" name="email" placeholder="Enter your e-mail address" value="{{ .User.Email }}" class="ui-input">
+                        </div>
+
+                        {{ if .User.Email }}
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="reports_weekly">Weekly E-Mail Reports</label>
+                                <p class="mt-1 text-sm text-base-content/60">Opt in to receive a summary of your coding activity once a week.</p>
+                            </div>
+                            <select autocomplete="off" id="reports_weekly" name="reports_weekly" class="ui-select">
+                                <option value="false" {{ if not .User.ReportsWeekly }}selected{{ end }}>Disabled</option>
+                                <option value="true" {{ if .User.ReportsWeekly }}selected{{ end }}>Enabled</option>
+                            </select>
+                        </div>
+                        {{ end }}
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="ui-btn-primary">Save</button>
+                        </div>
+                    </form>
+
+                    <div class="ui-card space-y-4 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">Appearance</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Choose a color theme and chart style. Saved in this browser only.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            <button type="button" class="btn btn-outline justify-start gap-2" data-theme-choice="light"><i data-lucide="sun" class="size-4"></i> Light</button>
+                            <button type="button" class="btn btn-outline justify-start gap-2" data-theme-choice="dark"><i data-lucide="moon" class="size-4"></i> Dark</button>
+                            <button type="button" class="btn btn-outline justify-start gap-2" data-theme-choice="cupcake"><i data-lucide="palette" class="size-4"></i> Cupcake</button>
+                            <button type="button" class="btn btn-outline justify-start gap-2" data-theme-choice="emerald"><i data-lucide="sparkles" class="size-4"></i> Emerald</button>
+                            <button type="button" class="btn btn-outline justify-start gap-2" data-theme-choice="dracula"><i data-lucide="moon" class="size-4"></i> Dracula</button>
+                            <button type="button" class="btn btn-outline justify-start gap-2" data-theme-choice="sunset"><i data-lucide="sun" class="size-4"></i> Sunset</button>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="vibrant-color-toggle">Chart Colors</label>
+                                <p class="mt-1 text-sm text-base-content/60">Use vibrant colors like the Languages chart, or a consistent theme palette.</p>
+                            </div>
+                            <select autocomplete="off" id="vibrant-color-toggle" class="ui-select">
+                                <option value="false">Themed palette</option>
+                                <option value="true">Vibrant colors</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {{ if eq .User.AuthType "local" }}
+                    <form action="settings" method="post" class="ui-card space-y-5 p-5" id="change-password-form">
+                        <input type="hidden" name="action" value="change_password">
+                        <h2 class="text-lg font-semibold">Password</h2>
+
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="password_old">Current Password</label>
+                                <p class="mt-1 text-sm text-base-content/60">Enter your old password for verification.</p>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="password_old" name="password_old" placeholder="Old password" minlength="6" required class="ui-input pr-11">
+                                <button type="button" class="btn btn-ghost btn-sm btn-square absolute right-1 top-1/2 -translate-y-1/2" data-password-toggle="#password_old" aria-label="Show password"><i data-lucide="eye" class="size-4"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="password_new">New Password</label>
+                                <p class="mt-1 text-sm text-base-content/60">Choose a new password. Preferably, it is at least 8 characters long and contains letters, digits and special chars.</p>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="password_new" name="password_new" placeholder="New password" minlength="6" required class="ui-input pr-11">
+                                <button type="button" class="btn btn-ghost btn-sm btn-square absolute right-1 top-1/2 -translate-y-1/2" data-password-toggle="#password_new" aria-label="Show password"><i data-lucide="eye" class="size-4"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                            <div>
+                                <label class="font-medium" for="password_repeat">Repeat Password</label>
+                                <p class="mt-1 text-sm text-base-content/60">Once again…</p>
+                            </div>
+                            <div>
+                                <input type="password" id="password_repeat" name="password_repeat" placeholder="Repeat your password" minlength="6" required class="ui-input">
+                                <p id="password-mismatch" class="mt-1 hidden text-sm text-error" role="alert">Passwords do not match.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="ui-btn-primary">Save</button>
+                        </div>
+                    </form>
+                    {{ end }}
+
+                    {{ if not .DisableWebAuthn }}
+                    <div class="ui-card space-y-5 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">Passkeys</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Security keys and biometric passkeys registered to your account.</p>
+                        </div>
+                        {{ if .WebAuthnCredentials }}
+                        <div class="overflow-x-auto">
+                            <table class="table table-sm">
+                                <thead>
+                                <tr>
+                                    <th class="text-left">Name</th>
+                                    <th class="text-left">Created</th>
+                                    <th class="text-left">Last Used</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {{ range $credential := .WebAuthnCredentials }}
+                                <tr>
+                                    <td>{{ $credential.Name }}</td>
+                                    <td class="text-base-content/60">{{ $credential.CreatedAt | datetime }}</td>
+                                    <td class="text-base-content/60">{{ if $credential.LastUsedAt.Valid }}{{ $credential.LastUsedAt.Time | datetime }}{{ else }}Never used{{ end }}</td>
+                                    <td class="text-right">
+                                        <form action="settings" method="post" class="inline">
+                                            <input type="hidden" name="action" value="webauthn_delete">
+                                            <input type="hidden" name="credential_name" value="{{ $credential.Name }}">
+                                            <button type="submit" class="btn btn-ghost btn-xs text-error" title="Delete passkey" aria-label="Delete passkey {{ $credential.Name }}"><i data-lucide="trash-2" class="size-4"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                        {{ end }}
+                        <form action="settings" id="form-webauthn-add" method="post" class="space-y-3">
+                            <input type="hidden" name="action" value="webauthn_add">
+                            <input type="hidden" id="credential_json" name="credential_json">
+                            <div class="flex flex-wrap items-end gap-2">
+                                <div class="min-w-48 flex-1">
+                                    <label for="authenticator_name" class="mb-1 block text-sm font-medium">Add Passkey</label>
+                                    <input id="authenticator_name" name="authenticator_name" placeholder="Authenticator name" required class="ui-input">
+                                </div>
+                                <button type="submit" class="ui-btn-primary">Next</button>
+                            </div>
+                            <p id="webauthn-add-error" class="hidden text-sm text-error" role="alert"></p>
+                        </form>
+                    </div>
+                    {{ end }}
+
+                    {{ if .InvitesEnabled }}
+                    <form action="settings" method="post" class="ui-card space-y-4 p-5">
+                        <input type="hidden" name="action" value="generate_invite">
+                        <div>
+                            <h2 class="text-lg font-semibold">Invite Friends</h2>
+                            <p class="mt-1 text-sm text-base-content/60">You can invite new users to Wakapi with an exclusive code. Click to generate one and then send the link to your friend. Thanks for spreading Wakapi to the world!</p>
+                        </div>
+                        {{ if ne .InviteLink "" }}
+                        <div>
+                            <label for="invite_code_result" class="mb-1 block text-sm font-medium">Success! Here's your invite link:</label>
+                            <div class="flex gap-2">
+                                <input type="url" name="invite_code" id="invite_code_result" readonly value="{{ .InviteLink }}" class="ui-input font-mono text-sm">
+                                <button type="button" class="btn btn-outline" data-copy="#invite_code_result" aria-label="Copy invite link"><i data-lucide="copy" class="size-4"></i></button>
+                            </div>
+                        </div>
+                        {{ else }}
+                        <div class="flex justify-end">
+                            <button type="submit" class="ui-btn-primary">Generate</button>
+                        </div>
+                        {{ end }}
+                    </form>
+                    {{ end }}
+                </section>
+
+                <!-- data -->
+                <section data-tab-panel="data" class="space-y-4" hidden>
+                    <form class="ui-card grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center" action="settings" method="post">
+                        <input type="hidden" name="action" value="update_unknown_projects">
+                        <div>
+                            <h2 class="text-lg font-semibold">Unknown Projects</h2>
+                            <p class="mt-1 text-sm text-base-content/60">You can choose to exclude and ignore coding stats from unknown projects. Changing this setting will require to recompute your statistics.</p>
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <label class="sr-only" for="unknown-projects-toggle">Exclude unknown projects</label>
+                            <select autocomplete="off" id="unknown-projects-toggle" name="exclude_unknown_projects" class="ui-select w-auto">
+                                <option value="false" {{ if not .User.ExcludeUnknownProjects }}selected{{ end }}>No</option>
+                                <option value="true" {{ if .User.ExcludeUnknownProjects }}selected{{ end }}>Yes</option>
+                            </select>
+                            <button type="submit" class="ui-btn-primary">Save</button>
+                        </div>
+                    </form>
+
+                    <div class="ui-card space-y-5 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">Aliases</h2>
+                            <p class="mt-1 text-sm text-base-content/60">You can specify aliases for any type of entity. For instance, you can define a rule, that both "myapp-frontend" and "myapp-backend" are combined under a project called "myapp".</p>
+                        </div>
+                        {{ if .Aliases }}
+                        <ul class="space-y-2">
+                            {{ range $alias := .Aliases }}
+                            <li class="flex items-center justify-between gap-2 rounded-[var(--ui-radius-field)] border border-base-300/70 px-3 py-2 text-sm">
+                                <span>
+                                    All <strong>{{ $alias.Type | typeName }}s</strong> named
+                                    {{ range $j, $value := $alias.Values }}<span class="ui-pill badge-sm mx-0.5">{{ $value }}</span>{{ if lt $j (add (len $alias.Values) -2) }}, {{ else if lt $j (add (len $alias.Values) -1) }} or {{ end }}{{ end }}
+                                    are mapped to <strong>{{ $alias.Type | typeName }}</strong> <span class="ui-pill badge-sm">{{ $alias.Key }}</span>
+                                </span>
+                                <form action="settings" method="post" class="shrink-0">
+                                    <input type="hidden" name="action" value="delete_alias">
+                                    <input type="hidden" name="key" required value="{{ $alias.Key }}">
+                                    <input type="hidden" name="type" required value="{{ $alias.Type }}">
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error" title="Delete rule" aria-label="Delete alias {{ $alias.Key }}"><i data-lucide="trash-2" class="size-4"></i></button>
+                                </form>
+                            </li>
+                            {{ end }}
+                        </ul>
+                        {{ end }}
+
+                        <form action="settings" method="post" class="space-y-2 border-t border-base-300/60 pt-4">
+                            <input type="hidden" name="action" value="add_alias">
+                            <h3 class="font-medium">Add Rule</h3>
+                            <div class="flex flex-wrap items-center gap-2 text-sm">
+                                <span>Map</span>
+                                <label for="select-type" class="sr-only">Entity type</label>
+                                <select name="type" id="select-type" class="ui-select w-auto">
+                                    {{ range $i, $t := entityTypes }}
+                                    <option value="{{ $t }}">{{ $t | typeName | capitalize }}</option>
+                                    {{ end }}
+                                </select>
+                                <span>named</span>
+                                <label for="alias-value" class="sr-only">Original name</label>
+                                <input class="ui-input w-auto" type="text" id="alias-value" name="value" placeholder="Original name" minlength="1" required>
+                                <span>to</span>
+                                <label for="alias-key" class="sr-only">Replacement</label>
+                                <input class="ui-input w-auto" type="text" id="alias-key" name="key" placeholder="Replacement" minlength="1" required>
+                                <button type="submit" class="ui-btn-primary btn-sm">Add</button>
+                            </div>
+                            <p class="text-sm text-base-content/60">Wildcard patterns are supported, see <a href="https://github.com/becheran/wildmatch-go" target="_blank" rel="noopener noreferrer" class="link">here</a>.</p>
+                        </form>
+                    </div>
+
+                    <div class="ui-card space-y-5 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">Project Labels</h2>
+                            <p class="mt-1 text-sm text-base-content/60">You can assign labels (aka. tags) to projects to group them together, e.g. by "private" and "work".</p>
+                        </div>
+                        {{ if .Labels }}
+                        <div class="space-y-3">
+                            {{ range $i, $label := .Labels }}
+                            <div class="flex flex-wrap items-center gap-2 rounded-[var(--ui-radius-field)] border border-base-300/70 px-3 py-2">
+                                <span class="text-sm font-semibold">{{ $label.Key }}:</span>
+                                {{ range $j, $value := $label.Values }}
+                                <form action="settings" method="post" class="inline-flex items-center gap-1">
+                                    <input type="hidden" name="action" value="delete_label">
+                                    <input type="hidden" name="key" value="{{ $label.Key }}">
+                                    <input type="hidden" name="value" value="{{ $value }}">
+                                    <span class="ui-pill badge-sm">{{- $value -}}</span>
+                                    <button type="submit" class="btn btn-ghost btn-xs btn-square" title="Delete label" aria-label="Remove label {{ $label.Key }} from {{ $value }}"><i data-lucide="x" class="size-3.5"></i></button>
+                                </form>
+                                {{ end }}
+                                <details class="dropdown dropdown-end ml-auto">
+                                    <summary class="btn btn-ghost btn-xs gap-1"><i data-lucide="plus" class="size-3.5"></i> Add</summary>
+                                    <form action="settings" method="post" class="dropdown-content z-50 mt-1 flex w-64 gap-1 rounded-[var(--ui-radius-field)] border border-base-300/70 bg-base-100 p-2 shadow-[var(--ui-shadow-md)]">
+                                        <input type="hidden" name="action" value="add_label">
+                                        <input type="hidden" name="value" value="{{ $label.Key }}">
+                                        <label class="sr-only" for="label-project-{{ $i }}">Project</label>
+                                        <select name="key" id="label-project-{{ $i }}" class="ui-select select-sm">
+                                            {{ range $project := $.Projects }}
+                                            <option value="{{ $project }}">{{ $project }}</option>
+                                            {{ end }}
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                                    </form>
+                                </details>
+                            </div>
+                            {{ end }}
+                        </div>
+                        {{ end }}
+
+                        {{ if .Projects }}
+                        <form action="settings" method="post" class="space-y-3 border-t border-base-300/60 pt-4">
+                            <input type="hidden" name="action" value="add_label">
+                            <input type="hidden" name="num_projects" value="multiple">
+                            <div>
+                                <h3 class="font-medium">Bulk association</h3>
+                                <p class="text-sm text-base-content/60">Associate a label with multiple projects</p>
+                            </div>
+                            <div class="flex flex-wrap items-end gap-2">
+                                <div class="min-w-40 flex-1">
+                                    <label for="bulk-label-value" class="mb-1 block text-sm">Label</label>
+                                    <input id="bulk-label-value" class="ui-input" name="value" placeholder="Label" required>
+                                </div>
+                                <div class="min-w-48 flex-1">
+                                    <label for="bulk-label-projects" class="mb-1 block text-sm">Projects (multi-select)</label>
+                                    <select name="key" id="bulk-label-projects" class="ui-select h-28" multiple required>
+                                        {{ range $p := .Projects }}
+                                        <option value="{{ $p }}">{{ $p }}</option>
+                                        {{ end }}
+                                    </select>
+                                </div>
+                                <button type="submit" class="ui-btn-primary">Submit</button>
+                            </div>
+                        </form>
+                        {{ else }}
+                        <p class="text-sm text-base-content/60">You don't have any projects, yet. Start out by sending a few heartbeats before you can then assign labels.</p>
+                        {{ end }}
+                    </div>
+
+                    <div class="ui-card space-y-5 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">Language Mappings</h2>
+                            <p class="mt-1 text-sm text-base-content/60">You can specify custom mapping from file extensions to programming languages, for instance a ".jsx" file could be mapped to the "React" language.</p>
+                        </div>
+                        {{ if .LanguageMappings }}
+                        <ul class="space-y-2">
+                            {{ range $mapping := .LanguageMappings }}
+                            <li class="flex items-center justify-between gap-2 rounded-[var(--ui-radius-field)] border border-base-300/70 px-3 py-2 text-sm">
+                                <span>When filename ends in <span class="ui-pill badge-sm">{{ $mapping.Extension }}</span> then change the <strong>language</strong> to <span class="ui-pill badge-sm">{{ $mapping.Language }}</span></span>
+                                <form action="settings" method="post" class="shrink-0">
+                                    <input type="hidden" name="action" value="delete_mapping">
+                                    <input type="hidden" id="mapping_id" name="mapping_id" required value="{{ $mapping.ID }}">
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error" title="Delete rule" aria-label="Delete mapping {{ $mapping.Extension }}"><i data-lucide="trash-2" class="size-4"></i></button>
+                                </form>
+                            </li>
+                            {{ end }}
+                        </ul>
+                        {{ end }}
+
+                        <form action="settings" method="post" class="space-y-2 border-t border-base-300/60 pt-4">
+                            <input type="hidden" name="action" value="add_mapping">
+                            <h3 class="font-medium">Add Rule</h3>
+                            <div class="flex flex-wrap items-end gap-2 text-sm">
+                                <div>
+                                    <label for="extension" class="mb-1 block">When filename ends in</label>
+                                    <input class="ui-input w-28" type="text" id="extension" name="extension" placeholder=".py" minlength="1" required>
+                                </div>
+                                <div>
+                                    <label for="language" class="mb-1 block">change language to</label>
+                                    <input class="ui-input w-40" type="text" id="language" name="language" placeholder="Python" minlength="1" required>
+                                </div>
+                                <button type="submit" class="ui-btn-primary btn-sm">Add</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <form class="ui-card grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center" action="settings" method="post">
+                        <input type="hidden" name="action" value="update_heartbeats_timeout">
+                        <div>
+                            <h2 class="text-lg font-semibold">Heartbeats Timeout</h2>
+                            <p class="mt-1 text-sm text-base-content/60">This parameter affects the heuristic based on which a series of consecutive heartbeats sent by your IDE are aggregated to total coding time. See the <a href="https://github.com/muety/wakapi?tab=readme-ov-file#-faqs" rel="noreferrer noopener" target="_blank" class="link">FAQs</a> and <a href="https://github.com/muety/wakapi/issues/156" rel="noreferrer noopener" target="_blank" class="link">#156</a>.</p>
+                        </div>
+                        <div class="flex items-end justify-end gap-2">
+                            <div>
+                                <label class="mb-1 block text-sm font-medium" for="heartbeats_timeout">Timeout / offset (minutes)</label>
+                                <input class="ui-input w-28" type="number" id="heartbeats_timeout" name="heartbeats_timeout" min="1" max="60" step="1" required value="{{ .User.HeartbeatsTimeoutMin }}">
+                            </div>
+                            <button type="submit" class="ui-btn-primary">Save</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- permissions -->
+                <section data-tab-panel="permissions" class="space-y-4" hidden>
+                    <form action="settings" method="post" class="ui-card grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
+                        <input type="hidden" name="action" value="update_leaderboard">
+                        <div>
+                            <h2 class="text-lg font-semibold">Public Leaderboard</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Opt in to get listed in the <a class="link" href="leaderboard">public leaderboard</a>. It shows aggregated statistics from the past 7 days of your coding.</p>
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <label class="text-sm font-medium" for="enable_leaderboard">Participate</label>
+                            <select autocomplete="off" id="enable_leaderboard" name="enable_leaderboard" class="ui-select w-auto">
+                                <option value="false" {{ if not .User.PublicLeaderboard }}selected{{ end }}>No</option>
+                                <option value="true" {{ if .User.PublicLeaderboard }}selected{{ end }}>Yes</option>
+                            </select>
+                            <button type="submit" class="ui-btn-primary">Save</button>
+                        </div>
+                    </form>
+
+                    <form action="settings" method="post" class="ui-card space-y-5 p-5">
+                        <input type="hidden" name="action" value="update_sharing">
+                        <div>
+                            <h2 class="text-lg font-semibold">Public Data</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Some features require public access to your data without authentication. This mainly includes badges ("shields" endpoint) and the integration with GitHub Readme Stats ("stats" endpoint). You can choose which data to share publicly through these endpoints.</p>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <label class="font-medium" for="max_days">Time Range</label>
+                                    <p class="text-sm text-base-content/60">in days; 0 = not public, -1 = unlimited</p>
+                                </div>
+                                <input class="ui-input w-24" type="number" id="max_days" name="max_days" min="-1" required value="{{ .User.ShareDataMaxDays }}">
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_projects">Share Projects</label>
+                                <select autocomplete="off" id="share_projects" name="share_projects" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareProjects }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareProjects }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_languages">Share Languages</label>
+                                <select autocomplete="off" id="share_languages" name="share_languages" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareLanguages }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareLanguages }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_editors">Share Editors</label>
+                                <select autocomplete="off" id="share_editors" name="share_editors" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareEditors }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareEditors }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_oss">Share OS'</label>
+                                <select autocomplete="off" id="share_oss" name="share_oss" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareOSs }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareOSs }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_machines">Share Machines</label>
+                                <select autocomplete="off" id="share_machines" name="share_machines" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareMachines }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareMachines }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_labels">Share Project Labels</label>
+                                <select autocomplete="off" id="share_labels" name="share_labels" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareLabels }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareLabels }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="font-medium" for="share_activity_chart">Share Activity Chart</label>
+                                <select autocomplete="off" id="share_activity_chart" name="share_activity_chart" class="ui-select w-auto">
+                                    <option value="false" {{ if not .User.ShareActivityChart }}selected{{ end }}>No</option>
+                                    <option value="true" {{ if .User.ShareActivityChart }}selected{{ end }}>Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="ui-btn-primary">Save</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- integrations -->
+                <section data-tab-panel="integrations" class="space-y-4" hidden>
+                    <form action="settings" method="post" class="ui-card space-y-4 p-5">
+                        <input type="hidden" name="action" value="{{ if .User.WakatimeAccessToken }}disconnect_wakatime{{ else }}connect_wakatime{{ end }}">
+                        <div>
+                            <h2 class="text-lg font-semibold">WakaTime</h2>
+                            <p class="mt-1 text-sm text-base-content/60">
+                                Connect Wakapi with the official WakaTime via OAuth 2 to relay all heartbeats there (cloned through both services). Connecting allows importing your coding history.
+                            </p>
+                            {{ if not .WakatimeOAuthEnabled }}
+                            <p class="mt-2 text-sm text-base-content/60">Please note: OAuth 2 has not been set up on this server yet. The server's administrator needs to create a WakaTime OAuth app at <a class="link" href="https://wakatime.com/apps" rel="noopener noreferrer" target="_blank">wakatime.com/apps</a> and configure its client id and secret.</p>
+                            {{ else }}
+                            <p class="mt-2 text-sm text-base-content/60">Please note: When enabling this feature, the operators of this server will, in theory, have unlimited access to your data stored in WakaTime.</p>
+                            {{ end }}
+                        </div>
+                        {{ if .WakatimeOAuthEnabled }}
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            {{ if .User.WakatimeAccessToken }}
+                            <span class="text-sm"><strong>Status:</strong> <span class="ml-1 inline-flex items-center gap-1 text-success"><i data-lucide="check" class="size-4"></i> Connected</span></span>
+                            <div class="flex gap-2">
+                                <button type="button" class="btn btn-outline btn-sm" data-wakatime-import>Import Data</button>
+                                <button type="submit" class="ui-btn-danger btn-sm">Disconnect</button>
+                            </div>
+                            {{ else }}
+                            <span class="text-sm text-base-content/60">Not connected</span>
+                            <button type="submit" class="ui-btn-primary btn-sm">Connect with WakaTime</button>
+                            {{ end }}
+                        </div>
+                        {{ end }}
+                    </form>
+
+                    <details class="ui-card p-5">
+                        <summary class="cursor-pointer text-sm font-semibold">Advanced: connect via WakaTime API key (deprecated)</summary>
+                        <form action="settings" method="post" class="mt-4 space-y-4">
+                            <input type="hidden" name="action" value="toggle_wakatime">
+                            <p class="text-sm text-base-content/60">
+                                You can connect Wakapi with another Wakapi instance in a way that all heartbeats sent to Wakapi are relayed. This way, you can use both services at the same time. To get started, get your API key at the other instance's account settings and paste it here.
+                                To forward data to another Wakapi instance, use <code class="font-mono">https://&lt;your-server&gt;/api/compat/wakatime/v1</code> as a URL. For connecting to official WakaTime, use the OAuth 2 integration above.
+                            </p>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label for="wakatime_api_url" class="mb-1 block text-sm font-medium">API URL</label>
+                                    <input type="url" name="api_url" id="wakatime_api_url" class="ui-input" placeholder="{{ defaultWakatimeUrl }}" {{ if .User.WakatimeApiKey }}readonly{{ end }} value="{{ .User.WakaTimeURL "" }}">
+                                </div>
+                                <div>
+                                    <label for="wakatime_api_key" class="mb-1 block text-sm font-medium">API Key</label>
+                                    <input type="password" name="api_key" id="wakatime_api_key" class="ui-input" placeholder="{{ if .User.WakatimeApiKey }}********{{ else }}WakaTime API key{{ end }}" {{ if .User.WakatimeApiKey }}readonly{{ end }}>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <input type="checkbox" name="use_legacy_importer" id="use_legacy_importer_tmp" class="checkbox checkbox-sm">
+                                <label for="use_legacy_importer_tmp">Use legacy importer</label>
+                                <span class="cursor-help text-base-content/60" title="If WakaTime import fails repeatedly, you may want to fall back to an older, less efficient importer mechanism">i</span>
+                            </div>
+                            <div class="flex justify-end gap-2">
+                                {{ if not .User.WakatimeApiKey }}
+                                <button type="submit" class="ui-btn-primary btn-sm">Connect</button>
+                                {{ else }}
+                                <button type="button" id="btn-import-wakatime" class="btn btn-outline btn-sm" data-wakatime-import>Import Data</button>
+                                <button type="submit" class="ui-btn-danger btn-sm">Disconnect</button>
+                                {{ end }}
+                            </div>
+                        </form>
+                    </details>
+
+                    <form action="settings" method="post" id="form-import-wakatime">
+                        <input type="hidden" name="action" value="import_wakatime">
+                        <input type="hidden" name="use_legacy_importer" id="use_legacy_importer">
+                    </form>
+
+                    {{ if ne .User.ShareDataMaxDays 0 }}
+                    <div class="ui-card space-y-5 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">Badges</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Generate badges for README pages or forums. Public access to the respective endpoints is required — see <a class="link" href="settings#permissions">Permissions</a>. Adapt the URLs' label and color parameters for customized badges. A Shields.IO compatible endpoint is also available.</p>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <img src="api/badge/{{ .User.ID }}/interval:today?label=today" alt="Badge for today" class="h-6">
+                                <div class="flex min-w-48 flex-1 items-center gap-2">
+                                    <input id="badge-today" class="ui-input font-mono text-xs" readonly value="{{ getPublicUrl }}{{ getBasePath }}/api/badge/{{ .User.ID }}/interval:today?label=today" aria-label="Badge URL for today">
+                                    <button type="button" class="btn btn-outline btn-sm btn-square" data-copy="#badge-today" aria-label="Copy badge URL"><i data-lucide="copy" class="size-4"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <img src="api/badge/{{ .User.ID }}/interval:30_days?label=last%2030d" alt="Badge for last 30 days" class="h-6">
+                                <div class="flex min-w-48 flex-1 items-center gap-2">
+                                    <input id="badge-30d" class="ui-input font-mono text-xs" readonly value="{{ getPublicUrl }}{{ getBasePath }}/api/badge/{{ .User.ID }}/interval:30_days?label=last%2030d" aria-label="Badge URL for last 30 days">
+                                    <button type="button" class="btn btn-outline btn-sm btn-square" data-copy="#badge-30d" aria-label="Copy badge URL"><i data-lucide="copy" class="size-4"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <img src="https://img.shields.io/endpoint?url={{ getPublicUrl }}{{ getBasePath }}/api/compat/shields/v1/{{ .User.ID }}/interval:all_time&label=All%20time&color=blue" alt="Shields.io badge" class="h-6">
+                                <div class="flex min-w-48 flex-1 items-center gap-2">
+                                    <input id="badge-shields" class="ui-input font-mono text-xs" readonly value="https://img.shields.io/endpoint?url={{ getPublicUrl }}{{ getBasePath }}/api/compat/shields/v1/{{ .User.ID }}/interval:all_time&label=All%20time&color=blue" aria-label="Shields.io badge URL">
+                                    <button type="button" class="btn btn-outline btn-sm btn-square" data-copy="#badge-shields" aria-label="Copy Shields badge URL"><i data-lucide="copy" class="size-4"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ui-card space-y-4 p-5">
+                        <div>
+                            <h2 class="text-lg font-semibold">GitHub Readme Stats</h2>
+                            <p class="mt-1 text-sm text-base-content/60">
+                                Wakapi integrates with <a class="link" href="https://github.com/anuraghazra/github-readme-stats#wakatime-week-stats" target="_blank" rel="noreferrer noopener">GitHub Readme Stats</a> to generate fancy cards for you. To enable this feature, you need to grant public, unauthorized access to the respective endpoints. See <a class="link" href="settings#permissions">Permissions</a>.<br>
+                                Share data for ≥ 7 days → weekly summary card, ≥ 366 days → yearly summary card, all data (-1) → all-time summary card.
+                            </p>
+                        </div>
+                        <img class="h-auto max-w-full"
+                             src="{{ if .User.ReadmeStatsBaseUrl }}{{ .User.ReadmeStatsBaseUrl }}{{ else }}https://github-readme-stats.vercel.app{{ end }}/api/wakatime?username={{ .User.ID }}&api_domain=%s&bg_color=1A202C&title_color=2F855A&icon_color=2F855A&text_color=ffffff&custom_title={{ .ReadmeCardCustomTitle | urlquery }}&layout=compact"
+                             data-readme-card src-template="{{ if .User.ReadmeStatsBaseUrl }}{{ .User.ReadmeStatsBaseUrl }}{{ else }}https://github-readme-stats.vercel.app{{ end }}/api/wakatime?username={{ .User.ID }}&api_domain=%s&bg_color=1A202C&title_color=2F855A&icon_color=2F855A&text_color=ffffff&custom_title={{ .ReadmeCardCustomTitle | urlquery }}&layout=compact"
+                             alt="Readme Stats Card">
+                        <label for="readme-card-url" class="sr-only">Readme Stats card URL</label>
+                        <textarea id="readme-card-url" class="ui-textarea font-mono text-xs" rows="5" readonly
+                                  data-readme-card-text src-template="{{ if .User.ReadmeStatsBaseUrl }}{{ .User.ReadmeStatsBaseUrl }}{{ else }}https://github-readme-stats.vercel.app{{ end }}/api/wakatime?username={{ .User.ID }}&api_domain=%s&bg_color=1A202C&title_color=2F855A&icon_color=2F855A&text_color=ffffff&custom_title={{ .ReadmeCardCustomTitle | urlquery }}&layout=compact">{{ if .User.ReadmeStatsBaseUrl }}{{ .User.ReadmeStatsBaseUrl }}{{ else }}https://github-readme-stats.vercel.app{{ end }}/api/wakatime?username={{ .User.ID }}&api_domain=%s&bg_color=1A202C&title_color=2F855A&icon_color=2F855A&text_color=ffffff&custom_title={{ .ReadmeCardCustomTitle | urlquery }}&layout=compact</textarea>
+                        <form class="space-y-3 border-t border-base-300/60 pt-4" action="settings" method="post">
+                            <input type="hidden" name="action" value="update_readme_stats_base_url">
+                            <div>
+                                <label class="mb-1 block text-sm font-medium" for="readme_stats_base_url">Custom github-readme-stats base URL</label>
+                                <input class="ui-input" type="url" id="readme_stats_base_url" name="readme_stats_base_url" placeholder="https://github-readme-stats.vercel.app" value="{{ .User.ReadmeStatsBaseUrl }}">
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="ui-btn-primary btn-sm">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                    {{ end }}
+                </section>
+
+                {{ if .SubscriptionsEnabled }}
+                <!-- subscription -->
+                <section data-tab-panel="subscription" class="space-y-4" hidden>
+                    <div class="ui-card space-y-4 p-5">
+                        <h2 class="text-lg font-semibold">Subscription</h2>
+                        <p class="text-sm text-base-content/70">
+                            By default, this Wakapi instance will only store historical coding activity for {{ .DataRetentionMonths }} months.
+                            If you want to support the project, you can opt for a paid subscription for {{ .SubscriptionPrice }} / month to get unlimited history with no restrictions. You can cancel your subscription at any time.
+                            If you are having any issues related to subscriptions, please contact us at <a class="link" href="mailto:{{ .SupportContact }}">{{ .SupportContact }}</a>.
+                        </p>
+                        {{ if not .User.HasActiveSubscription }}
+                        <p class="text-sm text-base-content/70">
+                            Without a subscription, your coding activity older than {{ .DataRetentionMonths }} months will get deleted by a routine that is run every day.
+                            If you do have an active subscription at the time of checking, your data is kept.
+                            By purchasing a subscription, you agree that your e-mail address, plus all information optionally passed as billing details, will be processed by Stripe, according to their <a href="https://stripe.com/privacy" class="link" target="_blank" rel="noopener noreferrer">privacy policy</a>.
+                        </p>
+                        {{ end }}
+                        {{ if not .UserFirstData.IsZero }}
+                        <p class="text-sm text-base-content/70">Your currently oldest data point is from <span class="font-semibold text-base-content">{{ .UserFirstData | datetime }}</span>.</p>
+                        {{ end }}
+                        <p class="text-sm">
+                            <strong>Subscription status:</strong>
+                            {{ if .User.HasActiveSubscription }}
+                            <span class="font-semibold text-success">Active</span>
+                            {{ if .User.SubscriptionRenewal }}
+                            <span class="text-base-content/60">(automatically renews at {{ .User.SubscriptionRenewal.T | date }})</span>
+                            {{ else }}
+                            <span class="text-base-content/60">(until {{ .User.SubscribedUntil.T | date }})</span>
+                            {{ end }}
+                            {{ else }}
+                            <span class="font-semibold text-error">Inactive</span>
+                            {{ end }}
+                        </p>
+                        {{ if not .User.HasActiveSubscription }}
+                        <form action="subscription/checkout" method="post" class="mt-2" id="form-subscription-checkout">
+                            {{ if ne .User.Email "" }}
+                            <button type="submit" class="ui-btn-primary">Subscribe ({{ .SubscriptionPrice }} / mo)</button>
+                            {{ else }}
+                            <button type="submit" class="btn btn-disabled" disabled>Subscribe ({{ .SubscriptionPrice }} / mo)</button>
+                            <p class="mt-2 text-xs text-base-content/60">You have to provide an e-mail address to purchase a subscription.</p>
+                            {{ end }}
+                        </form>
+                        {{ else }}
+                        <form action="subscription/portal" method="post" class="mt-2" id="form-subscription-portal">
+                            <button type="submit" class="ui-btn-primary">Manage subscription</button>
+                        </form>
+                        {{ end }}
+                    </div>
+                </section>
+                {{ end }}
+
+                <!-- api_keys -->
+                <section data-tab-panel="api_keys" class="space-y-4" hidden>
+                    <form action="settings" method="post" class="ui-card flex flex-wrap items-center justify-between gap-4 p-5">
+                        <input type="hidden" name="action" value="reset_apikey">
+                        <div class="max-w-xl">
+                            <h2 class="text-lg font-semibold">Reset primary API key</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Please note that resetting your API key requires you to update your <code>.wakatime.cfg</code> files on all of your computers to make the WakaTime client send heartbeats again.</p>
+                        </div>
+                        <button type="submit" class="ui-btn-danger btn-sm">Reset API key</button>
+                    </form>
+
+                    <form action="settings" method="post" class="ui-card space-y-3 p-5">
+                        <input type="hidden" name="action" value="add_api_key">
+                        <div>
+                            <h2 class="text-lg font-semibold">Add API key</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Besides the primary (aka. <i>main</i>) API key, which always exists, you can create additional API keys for different applications to access Wakapi. You can either grant read-only access or read-write access, which additionally allows to ingest heartbeats.</p>
+                        </div>
+                        <div class="flex flex-wrap items-end gap-2">
+                            <div class="min-w-48 flex-1">
+                                <label for="api-name" class="mb-1 block text-sm font-medium">Key Name</label>
+                                <input class="ui-input" type="text" id="api-name" name="api_name" placeholder="Key Name" minlength="1" maxlength="64" required>
+                            </div>
+                            <div>
+                                <label for="api-readonly" class="mb-1 block text-sm font-medium">Type</label>
+                                <select autocomplete="off" id="api-readonly" name="api_readonly" class="ui-select w-auto">
+                                    <option value="false">Read / write</option>
+                                    <option value="true">Read only</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="ui-btn-primary">Add</button>
+                        </div>
+                    </form>
+
+                    <div class="ui-card overflow-x-auto p-5">
+                        <h2 class="mb-3 text-lg font-semibold">API Keys</h2>
+                        <table class="table table-sm">
+                            <thead>
+                            <tr>
+                                <th class="text-left">Name</th>
+                                <th class="text-left">Key</th>
+                                <th class="text-left">Type</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {{ range $ApiKey := .ApiKeys }}
+                            <tr>
+                                <td>{{ $ApiKey.Name }}</td>
+                                <td class="font-mono text-xs">{{ $ApiKey.Value }}</td>
+                                <td>
+                                    {{ if $ApiKey.ReadOnly }}
+                                    <span class="badge badge-ghost badge-sm">Read-Only</span>
+                                    {{ else }}
+                                    <span class="badge badge-primary badge-sm">Full Access</span>
+                                    {{ end }}
+                                </td>
+                                <td class="text-right">
+                                    {{ if ne $ApiKey.Name "Main API Key" }}
+                                    <form action="settings" method="post" class="inline">
+                                        <input type="hidden" name="action" value="delete_api_key">
+                                        <input type="hidden" name="api_key_value" value="{{ $ApiKey.Value }}">
+                                        <button type="submit" class="btn btn-ghost btn-xs text-error" title="Delete API Key" aria-label="Delete API key {{ $ApiKey.Name }}"><i data-lucide="trash-2" class="size-4"></i></button>
+                                    </form>
+                                    {{ end }}
+                                </td>
+                            </tr>
+                            {{ end }}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- danger_zone -->
+                <section data-tab-panel="danger_zone" class="space-y-4" hidden>
+                    <form action="settings" method="post" class="ui-card flex flex-wrap items-center justify-between gap-4 p-5" id="form-regenerate-summaries">
+                        <input type="hidden" name="action" value="regenerate_summaries">
+                        <div class="max-w-xl">
+                            <h2 class="text-lg font-semibold">Regenerate Summaries</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Regenerate all pre-computed summaries from raw heartbeat data. This may be useful if, for some reason, summaries are faulty or preconditions have changed (e.g. you modified language mappings retrospectively). This may take some time. Be careful and only run this action if you know what you are doing, as data loss might occur.</p>
+                        </div>
+                        <button type="submit" class="ui-btn-danger btn-sm">Clear and regenerate</button>
+                    </form>
+
+                    <form action="settings" method="post" class="ui-card flex flex-wrap items-center justify-between gap-4 p-5" id="form-clear-data">
+                        <input type="hidden" name="action" value="clear_data">
+                        <div class="max-w-xl">
+                            <h2 class="text-lg font-semibold">Clear Data</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Clear all your time tracking data from Wakapi. This cannot be undone. Be careful!</p>
+                        </div>
+                        <button type="submit" class="ui-btn-danger btn-sm">Clear data</button>
+                    </form>
+
+                    <form action="settings" method="post" class="ui-card flex flex-wrap items-center justify-between gap-4 p-5" id="form-change-username">
+                        <input type="hidden" name="action" value="change_userid">
+                        <div class="max-w-xl">
+                            <h2 class="text-lg font-semibold">Change Username</h2>
+                            <p class="mt-1 text-sm text-base-content/60">You can change your username, even though it is not recommended. Afterwards, you will only be able to log in via the new user name. Also, all externally referenced URLs etc. must be updated. This may take up to a few minutes.</p>
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <div>
+                                <label for="new_userid" class="sr-only">New username</label>
+                                <input class="ui-input w-48 {{ if .User.HasActiveSubscription }}cursor-not-allowed{{ end }}" type="text" id="new_userid" name="new_userid" placeholder="Choose new username …">
+                            </div>
+                            <button type="submit" class="ui-btn-danger btn-sm">Apply</button>
+                        </div>
+                    </form>
+
+                    <form action="settings" method="post" class="ui-card flex flex-wrap items-center justify-between gap-4 p-5" id="form-delete-user">
+                        <input type="hidden" name="action" value="delete_account">
+                        <div class="max-w-xl">
+                            <h2 class="text-lg font-semibold">Delete Account</h2>
+                            <p class="mt-1 text-sm text-base-content/60">Deleting your account will cause all data, including all your heartbeats, to be erased from the server immediately. This action is irreversible. Be careful!</p>
+                        </div>
+                        <button type="submit" class="ui-btn-danger btn-sm">Delete account</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

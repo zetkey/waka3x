@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="signup" class="min-h-screen flex flex-col">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ template "ui-public-nav.tpl.html" . }}
+{{ template "ui-alerts.tpl.html" . }}
+
+<main id="main-content" class="ui-public-shell flex-1">
+    <div class="ui-card mx-auto w-full max-w-xl p-6 sm:p-8">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold">Sign up to Wakapi</h1>
+            <p class="mt-2 text-sm text-base-content/70">
+                Welcome to Wakapi! Your first step is to create an account. Afterwards, make sure to set up the
+                <a href="https://wakatime.com" target="_blank" rel="noopener noreferrer" class="link">WakaTime</a> client tools.
+                Instructions can be found in our <a href="setup" class="link">setup instructions</a> and the
+                <a href="https://github.com/muety/wakapi#-client-setup" target="_blank" rel="noopener noreferrer" class="link">README</a>.
+            </p>
+        </div>
+
+        {{ if eq .TotalUsers 0 }}
+        <div class="alert alert-warning mb-6 text-sm" role="status">
+            <i data-lucide="info" class="size-5 shrink-0"></i>
+            <span><strong>Please note:</strong> Since there are no users registered in the system, yet, the first user will have administrative privileges, while additional users won't.</span>
+        </div>
+        {{ end }}
+
+        <form action="signup" method="post" id="signup-form" class="space-y-5"
+              data-avatar-template="{{ avatarUrlTemplate }}"
+              data-default-avatar="assets/images/unknown.svg">
+            <input type="hidden" name="location" id="input-location">
+            <input type="hidden" name="captcha_id" value="{{ .CaptchaId }}">
+            <input type="hidden" name="invite_code" id="input-invite-code" value="{{ .InviteCode }}">
+
+            <div class="flex items-start gap-4">
+                <img id="avatar-preview" src="assets/images/unknown.svg" width="80" height="80" class="size-20 rounded-full border border-base-300 bg-base-200 object-cover" alt="User profile avatar preview">
+                <div class="flex-1 space-y-3">
+                    <div>
+                        <label for="username" class="mb-1 block text-sm font-medium">Username</label>
+                        <input class="ui-input" type="text" id="username" name="username" placeholder="Choose a username" minlength="1" required autofocus>
+                    </div>
+                    <div>
+                        <label for="email" class="mb-1 block text-sm font-medium">E-mail address <span class="font-normal text-base-content/60">(optional)</span></label>
+                        <input class="ui-input" type="email" id="email" name="email" placeholder="your@email.com">
+                        <p class="mt-1 text-xs text-base-content/60">Required for some weekly reports and password reset.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="password" class="mb-1 block text-sm font-medium">Password</label>
+                    <input class="ui-input" type="password" id="password" name="password" placeholder="Choose a password" minlength="6" required>
+                </div>
+                <div>
+                    <label for="password_repeat" class="mb-1 block text-sm font-medium">Repeat password</label>
+                    <input class="ui-input" type="password" id="password_repeat" name="password_repeat" placeholder="And again..." minlength="6" required>
+                </div>
+            </div>
+            <div aria-live="polite">
+                <div class="h-2 w-full overflow-hidden rounded-full bg-base-300/60">
+                    <div id="password-strength-bar" class="h-full w-0 rounded-full bg-error transition-all duration-300"></div>
+                </div>
+                <p id="password-strength-label" class="mt-1 text-xs text-base-content/60">Password strength</p>
+            </div>
+
+            {{ if .CaptchaId }}
+            <div class="flex items-center gap-4">
+                <img id="captchaimage" src="api/captcha/{{ .CaptchaId }}.png" class="h-16 rounded-md bg-white" alt="Captcha image">
+                <div class="flex-1">
+                    <label for="captcha" class="mb-1 block text-sm font-medium">Verification</label>
+                    <input class="ui-input" type="text" id="captcha" name="captcha" placeholder="Verification" required>
+                    <div class="mt-1 text-xs text-base-content/60 underline"><a href="https://github.com/muety/wakapi/issues/635" target="_blank" rel="noreferrer noopener">Why am I seeing this?</a></div>
+                </div>
+            </div>
+            {{ end }}
+
+            <div class="flex items-center justify-between gap-2 pt-2">
+                <a href="login" class="btn btn-ghost">Log in</a>
+                {{ if and (not .DisableLocalAuth) (or .AllowSignup (ne .InviteCode "")) }}
+                <button type="submit" class="ui-btn-primary">Create Account</button>
+                {{ else }}
+                <button type="submit" class="btn btn-disabled" disabled title="The administrator of this instance has disabled sign up.">Create Account</button>
+                {{ end }}
+            </div>
+        </form>
+
+        {{ if len .OidcProviders }}
+        <div class="mt-6 border-t border-base-300/70 pt-5">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/60">Single Sign-On</p>
+            <div class="flex flex-col gap-2">
+                {{ range $provider := .OidcProviders }}
+                <a href="oidc/{{ $provider.Name | lower }}/login" class="btn btn-outline w-full gap-2">
+                    <i data-lucide="key-round" class="size-4"></i>
+                    Sign up with {{ $provider.DisplayName }}
+                </a>
+                {{ end }}
+            </div>
+        </div>
+        {{ end }}
+    </div>
+</main>
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

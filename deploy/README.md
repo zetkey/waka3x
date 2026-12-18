@@ -44,6 +44,33 @@ git pull
 ./deploy.sh backup
 ```
 
+## UI selection
+
+Two UIs ship with this checkout, selected by `WAKAPI_UI`:
+
+| Value | Templates |
+|---|---|
+| `legacy` (default) | Upstream Go templates in `views/` |
+| `next` | `ui-next/views/*.tpl.html` overlaid at image build time, plus `ui-next/static/assets/ui/` |
+
+Set it in `deploy/.env`:
+
+```
+WAKAPI_UI=next
+```
+
+or override it for a single command:
+
+```bash
+WAKAPI_UI=next ./deploy.sh update
+```
+
+Switching requires a rebuild (`./deploy.sh update`), because the templates and
+built assets are baked into the image. Any other value aborts the deploy.
+The built assets under `ui-next/static/assets/ui/` are committed, so deploying
+does not need Node or Bun; after editing `ui-next/` sources run
+`cd ui-next && bun run check` and commit the regenerated assets.
+
 ## Where the data lives
 
 The database is a single SQLite file in the Docker volume `wakapi-data`:

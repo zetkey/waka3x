@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="leaderboard" class="min-h-screen">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ if .User }}
+{{ template "ui-app-nav.tpl.html" . }}
+{{ template "ui-app-backdrop.tpl.html" . }}
+<div class="lg:pl-64">
+    {{ template "ui-topbar.tpl.html" . }}
+    {{ template "ui-alerts.tpl.html" . }}
+{{ else }}
+{{ template "ui-public-nav.tpl.html" . }}
+{{ template "ui-alerts.tpl.html" . }}
+{{ end }}
+<main id="main-content" class="{{ if .User }}ui-page-shell{{ else }}ui-public-shell{{ end }} flex-1">
+    <div class="mb-6 max-w-3xl">
+        <div class="flex flex-wrap items-baseline gap-2">
+            <h1 class="text-2xl font-bold sm:text-3xl">Leaderboard</h1>
+            {{ if .IntervalLabel }}<span class="text-base text-base-content/60">({{ .IntervalLabel }})</span>{{ end }}
+        </div>
+        <p class="mt-2 text-sm text-base-content/70">
+            Wakapi's leaderboard shows a ranking of the most active users on this server, given they opted in to get listed on the public leaderboard. Statistics are updated at least every 12 hours and are based on the users' total coding time in a pre-defined interval.
+            To participate, log in, go to <a class="link" href="settings#permissions">Settings → Permissions</a> and enable leaderboards.
+        </p>
+    </div>
+
+    <div role="tablist" class="tabs tabs-boxed mb-4 w-fit">
+        <a role="tab" href="leaderboard" class="tab {{ if eq .By "" }}tab-active{{ end }}" {{ if eq .By "" }}aria-selected="true"{{ end }}>Total</a>
+        <a role="tab" href="leaderboard?by=language" class="tab {{ if eq .By "language" }}tab-active{{ end }}" {{ if eq .By "language" }}aria-selected="true"{{ end }}>By Language</a>
+    </div>
+
+    {{ if ne .By "" }}
+    <div class="mb-4 flex flex-wrap gap-2">
+        {{ range $i, $key := (strslice .TopKeys 0 10) }}
+        <a href="leaderboard?by={{ $.By }}&key={{ lower $key }}" class="btn btn-sm {{ if eq (lower $.Key) (lower $key) }}btn-primary{{ else }}btn-outline{{ end }}">{{ $key }}</a>
+        {{ end }}
+    </div>
+    {{ end }}
+
+    {{ if len .Items }}
+    <div class="ui-card overflow-hidden">
+        <ol class="divide-y divide-base-300/60">
+            {{ range $i, $item := .Items }}
+            <li class="flex items-center gap-3 px-4 py-3 {{ if eq ($.ColorModifier $item $.User) "self" }}bg-primary/5{{ end }}">
+                <span class="flex w-10 shrink-0 items-center justify-center rounded-full py-1 text-sm font-bold
+                    {{ if eq ($.ColorModifier $item $.User) "gold" }}bg-warning/20 text-warning
+                    {{ else if eq ($.ColorModifier $item $.User) "silver" }}bg-base-300 text-base-content/70
+                    {{ else if eq ($.ColorModifier $item $.User) "bronze" }}bg-orange-500/20 text-orange-600
+                    {{ else if eq ($.ColorModifier $item $.User) "self" }}bg-primary/15 text-primary
+                    {{ else }}bg-base-200 text-base-content/70{{ end }}">#{{ $item.Rank }}</span>
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                    {{ if avatarUrlTemplate }}
+                    <img src="{{ $item.User.AvatarURL avatarUrlTemplate }}" width="32" height="32" class="size-8 rounded-full border border-base-300" alt="{{ $item.UserID }} avatar">
+                    {{ else }}
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary" aria-hidden="true">{{ printf "%.1s" $item.UserID }}</span>
+                    {{ end }}
+                    <div class="min-w-0">
+                        <p class="flex items-center gap-1 font-semibold">
+                            <span class="truncate">@{{ $item.UserID }}</span>
+                            {{ if $item.User.HasActiveSubscription }}
+                            <i data-lucide="crown" class="size-4 text-warning" title="{{ $item.UserID }} is a supporter of Wakapi!"></i>
+                            {{ end }}
+                        </p>
+                    </div>
+                </div>
+                <div class="hidden flex-1 items-center gap-2 truncate text-xs text-base-content/70 sm:flex">
+                    {{ range $j, $lang := (index $.UserLanguages $item.UserID) }}
+                    <span class="inline-flex items-center gap-1">
+                        <span class="ui-dot bg-primary/70" aria-hidden="true"></span>{{ $lang }}
+                    </span>
+                    {{ end }}
+                </div>
+                <div class="shrink-0 text-right text-sm font-semibold tabular-nums">{{ $item.Total | duration }}</div>
+            </li>
+            {{ end }}
+        </ol>
+    </div>
+    <p class="mt-4 text-xs text-base-content/60">Last updated: {{ .LastUpdate | datetimetz }}</p>
+    {{ else }}
+    <div class="ui-empty">
+        <i data-lucide="trophy" class="size-8 text-base-content/40"></i>
+        <p>The leaderboard is currently empty…</p>
+        <a href="settings#permissions" class="btn btn-primary btn-sm mt-2">Enable leaderboards in settings</a>
+    </div>
+    {{ end }}
+
+    <div class="mt-6 flex items-center justify-center gap-2">
+        {{ if gt .PageParams.Page 1 }}
+        <a class="btn btn-outline btn-sm" href="leaderboard?page={{ add .PageParams.Page -1 }}{{ if .By }}&by={{ .By | urlquery }}{{ end }}{{ if .Key }}&key={{ .Key | urlquery }}{{ end }}">Previous</a>
+        {{ else }}
+        <span class="btn btn-outline btn-sm btn-disabled" aria-disabled="true">Previous</span>
+        {{ end }}
+        {{ if ge (len .Items) .PageParams.PageSize }}
+        <a class="btn btn-outline btn-sm" href="leaderboard?page={{ add .PageParams.Page 1 }}{{ if .By }}&by={{ .By | urlquery }}{{ end }}{{ if .Key }}&key={{ .Key | urlquery }}{{ end }}">Next</a>
+        {{ else }}
+        <span class="btn btn-outline btn-sm btn-disabled" aria-disabled="true">Next</span>
+        {{ end }}
+    </div>
+</main>
+{{ if .User }}</div>{{ end }}
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

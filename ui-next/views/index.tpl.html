@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="home" class="min-h-screen flex flex-col">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ template "ui-public-nav.tpl.html" . }}
+{{ template "ui-alerts.tpl.html" . }}
+
+<main id="main-content" class="ui-public-shell flex-1">
+    {{ if and .Newsbox .Newsbox.Text }}
+    <div class="alert alert-info mb-8 text-sm" role="status">{{ .Newsbox.Text | htmlSafe }}</div>
+    {{ end }}
+
+    <section class="grid gap-10 py-8 lg:grid-cols-2 lg:items-center">
+        <div>
+            <span class="ui-pill badge-primary mb-4">
+                <i data-lucide="sparkles" class="size-3.5"></i>
+                Open-source coding statistics
+            </span>
+            <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                Keep track of your coding time
+            </h1>
+            <p class="mt-5 max-w-xl text-base text-base-content/70 sm:text-lg">
+                Wakapi is an open-source tool that helps you keep track of the time you have spent coding on different
+                projects in different programming languages and more. Ideal for statistics freaks and anyone else.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a href="setup" class="ui-btn-primary gap-2">
+                    <i data-lucide="rocket" class="size-4"></i>
+                    Let's Go!
+                </a>
+                <a href="https://github.com/muety/wakapi#%EF%B8%8F-how-to-use" target="_blank" rel="noopener noreferrer" class="ui-btn-outline gap-2">
+                    <i data-lucide="server" class="size-4"></i>
+                    Get Your Own
+                </a>
+                <a href="login" class="btn btn-ghost gap-2">
+                    <i data-lucide="log-in" class="size-4"></i>
+                    Log in
+                </a>
+                <a href="https://github.com/sponsors/muety" target="_blank" rel="noopener noreferrer" class="btn btn-ghost gap-2">
+                    <i data-lucide="heart" class="size-4 text-error"></i>
+                    Support Us
+                </a>
+            </div>
+            <div class="mt-8 grid grid-cols-3 gap-3">
+                <div class="ui-kpi">
+                    <p class="ui-kpi-label">Total Hours</p>
+                    <p class="ui-kpi-value" data-count="{{ .TotalHours }}" title="{{ .TotalHours }} hours (updated every hour)">{{ .TotalHours }}</p>
+                </div>
+                <div class="ui-kpi">
+                    <p class="ui-kpi-label">Users</p>
+                    <p class="ui-kpi-value" data-count="{{ .TotalUsers }}" title="{{ .TotalUsers }} users (updated every hour)">{{ .TotalUsers }}</p>
+                </div>
+                <div class="ui-kpi">
+                    <p class="ui-kpi-label">Online</p>
+                    <p class="ui-kpi-value flex items-center gap-2">
+                        <span class="ui-dot bg-success" aria-hidden="true"></span>
+                        <span data-count="{{ .CurrentlyOnline }}">{{ .CurrentlyOnline }}</span>
+                    </p>
+                </div>
+            </div>
+            <p class="mt-3 text-xs text-base-content/60">This system has tracked coding hours from its users. Updated every hour.</p>
+        </div>
+
+        <div class="relative">
+            <div class="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-tr from-primary/20 via-secondary/15 to-accent/20 blur-2xl" aria-hidden="true"></div>
+            <div class="ui-card overflow-hidden p-2 sm:p-3">
+                <img src="assets/images/screenshot.webp" width="800" height="513" loading="lazy" class="w-full rounded-[calc(var(--ui-radius-box)-0.5rem)]" alt="Wakapi dashboard screenshot">
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-12" aria-labelledby="features-heading">
+        <div class="mb-6 max-w-2xl">
+            <h2 id="features-heading" class="text-2xl font-bold sm:text-3xl">Features</h2>
+            <p class="mt-2 text-sm text-base-content/70">Everything you need to understand where your coding time goes.</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="sparkles" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">100% free and open-source</h3>
+                <p class="mt-1 text-sm text-base-content/70">Built by developers for developers.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="activity" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Fancy statistics and plots</h3>
+                <p class="mt-1 text-sm text-base-content/70">Projects, languages, editors, operating systems, machines and more.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="trophy" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Public leaderboards</h3>
+                <p class="mt-1 text-sm text-base-content/70">Compete with other users on this server.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="tag" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Cool badges for readmes</h3>
+                <p class="mt-1 text-sm text-base-content/70">Share your coding time as SVG badges and GitHub Readme Stats cards.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="mail" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Weekly e-mail reports</h3>
+                <p class="mt-1 text-sm text-base-content/70">A summary of your coding activity once a week.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="terminal" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Intuitive REST API</h3>
+                <p class="mt-1 text-sm text-base-content/70">Query your stats programmatically and integrate with other tools.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="code-2" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Compatible with WakaTime</h3>
+                <p class="mt-1 text-sm text-base-content/70">Use existing WakaTime plugins and clients with <a href="https://wakatime.com" target="_blank" rel="noopener noreferrer" class="link">Wakatime</a>.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="activity" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Prometheus metrics</h3>
+                <p class="mt-1 text-sm text-base-content/70">Expose metrics for <a href="https://prometheus.io" target="_blank" rel="noopener noreferrer" class="link">Prometheus</a>.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="zap" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Lightning fast</h3>
+                <p class="mt-1 text-sm text-base-content/70">A single self-hosted binary backed by a lightweight database.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="shield" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">GDPR-compliant</h3>
+                <p class="mt-1 text-sm text-base-content/70" title="Wakapi.dev is hosted in Germany, none of your data will leave the EU">Privacy-friendly by design.</p>
+            </article>
+            <article class="ui-card ui-card-hover p-5">
+                <i data-lucide="server" class="size-5 text-primary"></i>
+                <h3 class="mt-3 font-semibold">Self-hosted</h3>
+                <p class="mt-1 text-sm text-base-content/70">Run Wakapi on your own server and keep full control of your data.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="mt-10 flex flex-wrap items-center justify-center gap-3" aria-label="Project badges">
+        <img alt="License badge" loading="lazy" src="assets/images/badge_license.svg">
+        <img alt="Go version badge" loading="lazy" src="assets/images/badge_go.svg">
+        <img alt="Wakapi coding time badge" loading="lazy" src="https://img.shields.io/endpoint?color=%232F855A&style=flat-square&label=wakapi&url=https://wakapi.dev/api/compat/shields/v1/n1try/interval:any/project:wakapi">
+    </section>
+</main>
+
+<footer class="border-t border-base-300/70 py-6 text-sm text-base-content/60">
+    <div class="ui-public-shell flex flex-wrap items-center justify-between gap-3 !py-0">
+        <span class="font-mono text-xs">{{ getVersion }} @ {{ getDbType }}</span>
+        <span class="flex items-center gap-1">Made with <i data-lucide="heart" class="size-3.5 text-error"></i> by <a href="https://muetsch.io" target="_blank" rel="noopener noreferrer" class="link">Ferdi</a></span>
+        <span class="flex items-center gap-3">
+            <a href="https://github.com/muety/wakapi" target="_blank" rel="noreferrer noopener" class="link">GitHub</a>
+            {{ if eq getPublicUrl "https://wakapi.dev" }}<span>Hosted in Germany</span>{{ end }}
+            <a href="imprint" class="link">Imprint, Cookies & Data Privacy</a>
+        </span>
+    </div>
+</footer>
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

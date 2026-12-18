@@ -1,0 +1,1 @@
+"use strict";(()=>{var t="wakapi-ui-theme",a=["light","dark","cupcake","emerald","dracula","sunset"];try{let e=localStorage.getItem(t);e&&a.includes(e)&&(document.documentElement.dataset.theme=e)}catch{}})();

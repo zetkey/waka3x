@@ -1,0 +1,1 @@
+import"./chunk-QHDNOTBI.js";function n(){let e=document.getElementById("project-search");e?.addEventListener("keydown",t=>{t.key==="Escape"&&e.value&&(e.value="",e.form?.submit())})}export{n as init};

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="imprint" class="min-h-screen flex flex-col">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ template "ui-public-nav.tpl.html" . }}
+{{ template "ui-alerts.tpl.html" . }}
+
+<main id="main-content" class="ui-public-shell flex-1">
+    <div class="ui-card p-6 sm:p-8 prose prose-sm max-w-none">
+        <h1 class="text-2xl font-bold">Imprint &amp; Data Privacy</h1>
+        <div class="mt-4 text-sm text-base-content/80">{{ .HtmlText | htmlSafe }}</div>
+    </div>
+</main>
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

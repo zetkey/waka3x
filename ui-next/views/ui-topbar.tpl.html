@@ -1,0 +1,16 @@
+<header class="ui-topbar no-print flex items-center gap-2 px-4 sm:px-6 lg:px-8">
+    <button id="ui-sidebar-open" type="button" class="btn btn-ghost btn-square lg:hidden" aria-label="Open navigation" aria-controls="ui-sidebar">
+        <i data-lucide="menu" class="size-5"></i>
+    </button>
+    <a href="" class="font-semibold lg:hidden">Wakapi</a>
+    <div class="flex-1"></div>
+    <span id="ui-api-key-value" class="sr-only">{{ .ApiKey }}</span>
+    <button type="button" class="btn btn-ghost btn-sm gap-2" data-copy="#ui-api-key-value" aria-label="Copy API key">
+        <i data-lucide="key-round" class="size-4"></i>
+        <span class="hidden sm:inline">API Key</span>
+    </button>
+    {{ template "ui-theme-switcher.tpl.html" . }}
+    <a href="settings#account" class="btn btn-ghost btn-sm btn-circle" aria-label="Account settings">
+        <i data-lucide="user" class="size-4"></i>
+    </a>
+</header>

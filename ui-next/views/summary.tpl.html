@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+{{ template "ui-head.tpl.html" . }}
+
+<body data-page="summary" class="min-h-screen">
+<a href="#main-content" class="ui-skip-link">Skip to content</a>
+{{ template "ui-app-nav.tpl.html" .SharedLoggedInViewModel }}
+{{ template "ui-app-backdrop.tpl.html" .SharedLoggedInViewModel }}
+<div class="lg:pl-64">
+    {{ template "ui-topbar.tpl.html" .SharedLoggedInViewModel }}
+    {{ template "ui-alerts.tpl.html" . }}
+
+    <main id="main-content" class="ui-page-shell" {{ if .Summary }}data-has-data="{{ .SharedLoggedInViewModel.User.HasData }}"{{ end }}>
+        {{ if .Summary }}
+        {{ if .UserDataExpiring }}
+        <div class="alert alert-warning mb-4 text-sm" role="status">
+            <i data-lucide="info" class="size-5 shrink-0"></i>
+            <span>Some of your data is older than this instance's data retention period. This will cause old data to be deleted, unless you opt for a subscription. Go to <a class="link font-semibold" href="settings#subscription">Settings → Subscription</a> for more details.</span>
+        </div>
+        {{ end }}
+
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold sm:text-3xl">Dashboard</h1>
+                {{ if .IsProjectDetails }}
+                <h2 class="mt-1 text-lg font-semibold">
+                    {{ if eq .GetProjectFilter "-" }}Unknown project{{ else }}Project "{{ .GetProjectFilter }}"{{ end }}
+                </h2>
+                <div class="mt-1 flex flex-wrap items-center gap-3 text-sm text-base-content/70">
+                    <span class="font-semibold">{{ .TotalTime | duration }}</span>
+                    <img id="ui-project-badge" class="hidden h-5" alt="Coding Time Badge">
+                </div>
+                {{ else }}
+                <p class="mt-1 text-sm text-base-content/70">Coding statistics <span class="mx-1">·</span> {{ .From | date }} – {{ .To | ceildate | date }}</p>
+                {{ end }}
+            </div>
+            {{ if .SharedLoggedInViewModel.User.HasData }}
+            <div class="flex flex-wrap items-center gap-2" id="ui-filters" aria-label="Filters">
+                <select data-filter="project" class="ui-select select-sm w-auto max-w-44" aria-label="Filter by project"><option value="">Filter by project</option></select>
+                <select data-filter="language" class="ui-select select-sm w-auto max-w-44" aria-label="Filter by language"><option value="">Filter by language</option></select>
+                <select data-filter="machine" class="ui-select select-sm w-auto max-w-44" aria-label="Filter by machine"><option value="">Filter by machine</option></select>
+                <select data-filter="label" class="ui-select select-sm w-auto max-w-44" aria-label="Filter by label"><option value="">Filter by label</option></select>
+                <select data-filter="category" class="ui-select select-sm w-auto max-w-44" aria-label="Filter by category"><option value="">Filter by category</option></select>
+            </div>
+            <div id="ui-timepicker" class="ui-card relative flex flex-wrap items-center gap-2 p-2"
+                 data-from="{{ .From | simpledate }}"
+                 data-to="{{ .To | ceildate | simpledate }}">
+                <button type="button" id="ui-timepicker-prev" class="btn btn-ghost btn-sm btn-square" aria-label="Previous period" title="Previous period">
+                    <i data-lucide="chevron-left" class="size-4"></i>
+                </button>
+                <div class="dropdown" id="ui-timepicker-dropdown">
+                    <button type="button" class="btn btn-ghost btn-sm gap-2" data-timepicker-toggle aria-haspopup="true">
+                        <i data-lucide="calendar-days" class="size-4"></i>
+                        <span id="ui-timepicker-label" class="hidden sm:inline">{{ .From | date }} – {{ .To | ceildate | date }}</span>
+                        <i data-lucide="chevron-down" class="size-3.5"></i>
+                    </button>
+                    <ul class="dropdown-content menu menu-sm z-50 mt-2 w-64 rounded-[var(--ui-radius-field)] border border-base-300/70 bg-base-100 p-2 shadow-[var(--ui-shadow-md)]">
+                        <li><button type="button" data-interval="today">Today <kbd class="kbd kbd-sm">D</kbd></button></li>
+                        <li><button type="button" data-interval="yesterday">Yesterday <kbd class="kbd kbd-sm">E</kbd></button></li>
+                        <li><button type="button" data-interval="week">This Week <kbd class="kbd kbd-sm">W</kbd></button></li>
+                        <li><button type="button" data-interval="month">This Month <kbd class="kbd kbd-sm">M</kbd></button></li>
+                        <li><button type="button" data-interval="year">This Year <kbd class="kbd kbd-sm">Y</kbd></button></li>
+                        <li><button type="button" data-interval="last_7_days">Past 7 Days <kbd class="kbd kbd-sm">1</kbd></button></li>
+                        <li><button type="button" data-interval="last_30_days">Past 30 Days <kbd class="kbd kbd-sm">2</kbd></button></li>
+                        <li><button type="button" data-interval="last_6_months">Past 6 Months <kbd class="kbd kbd-sm">3</kbd></button></li>
+                        <li><button type="button" data-interval="last_12_months">Past 12 Months <kbd class="kbd kbd-sm">4</kbd></button></li>
+                        <li><button type="button" data-interval="any">All Time <kbd class="kbd kbd-sm">A</kbd></button></li>
+                    </ul>
+                </div>
+                <button type="button" id="ui-timepicker-next" class="btn btn-ghost btn-sm btn-square" aria-label="Next period" title="Next period">
+                    <i data-lucide="chevron-right" class="size-4"></i>
+                </button>
+                <form id="ui-time-form" class="flex flex-wrap items-end gap-2 border-t border-base-300/60 pt-2 w-full" method="get" action="summary">
+                    <div>
+                        <label for="ui-date-from" class="mb-1 block text-xs text-base-content/60">Start</label>
+                        <input id="ui-date-from" type="date" name="from" class="input input-bordered input-sm" value="{{ .From | simpledate }}" required>
+                    </div>
+                    <div>
+                        <label for="ui-date-to" class="mb-1 block text-xs text-base-content/60">End</label>
+                        <input id="ui-date-to" type="date" name="to" class="input input-bordered input-sm" value="{{ .To | ceildate | simpledate }}" required>
+                    </div>
+                    <button type="submit" class="ui-btn-primary btn-sm">Apply</button>
+                </form>
+            </div>
+            {{ end }}
+        </div>
+
+        {{ if .SharedLoggedInViewModel.User.HasData }}
+        {{ if not .IsProjectDetails }}
+        <section class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-6" aria-label="Key metrics">
+            <div class="ui-kpi">
+                <p class="ui-kpi-label">Total Time</p>
+                <p class="ui-kpi-value truncate" title="{{ .TotalTime | duration }}">{{ .TotalTime | duration }}</p>
+                <p class="mt-1 text-xs text-base-content/60">after {{ .FromTime.T | datetime }}</p>
+            </div>
+            <div class="ui-kpi">
+                <p class="ui-kpi-label">Heartbeats</p>
+                <p class="ui-kpi-value">{{ .NumHeartbeats }}</p>
+            </div>
+            <div class="ui-kpi">
+                <p class="ui-kpi-label">Top Project</p>
+                <p class="ui-kpi-value truncate" title="{{ .MaxByToString 0 }}">{{ .MaxByToString 0 }}</p>
+            </div>
+            <div class="ui-kpi">
+                <p class="ui-kpi-label">Top Language</p>
+                <p class="ui-kpi-value truncate" title="{{ .MaxByToString 1 }}">{{ .MaxByToString 1 }}</p>
+            </div>
+            <div class="ui-kpi">
+                <p class="ui-kpi-label">Top Editor</p>
+                <p class="ui-kpi-value truncate" title="{{ .MaxByToString 2 }}">{{ .MaxByToString 2 }}</p>
+            </div>
+            <div class="ui-kpi">
+                <p class="ui-kpi-label">AI Coding Ratio</p>
+                <p class="ui-kpi-value">{{ printf "%.0f" (mulf64 (.Summary.CategoryRatio "ai coding" "ai coding" "coding") 100) }} %</p>
+            </div>
+        </section>
+        {{ end }}
+
+        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Charts">
+            {{ if not .IsProjectDetails }}
+            <div class="ui-chart-card xl:col-span-2" data-chart-card="projects">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Projects</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">
+                        Top
+                        <input type="number" min="1" data-top-n="projects" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas ui-chart-canvas-tall"><canvas data-chart="projects" role="img" aria-label="Projects chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="projects"><i data-lucide="folder-kanban" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+            {{ else }}
+            <div class="ui-chart-card xl:col-span-2" data-chart-card="branches">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Branches</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="branches" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas ui-chart-canvas-tall"><canvas data-chart="branches" role="img" aria-label="Branches chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="branches"><i data-lucide="database" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+            <div class="ui-chart-card xl:col-span-2" data-chart-card="entities">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Files</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="entities" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="entities" role="img" aria-label="Files chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="entities"><i data-lucide="file-code-2" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+            {{ end }}
+
+            <div class="ui-chart-card" data-chart-card="languages">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Languages</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="languages" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="languages" role="img" aria-label="Languages chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="languages"><i data-lucide="languages" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+
+            <div class="ui-chart-card" data-chart-card="editors">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Editors</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="editors" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="editors" role="img" aria-label="Editors chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="editors"><i data-lucide="code-2" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+
+            <div class="ui-chart-card" data-chart-card="operatingSystems">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Operating Systems</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="operatingSystems" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="operatingSystems" role="img" aria-label="Operating systems chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="operatingSystems"><i data-lucide="monitor" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+
+            <div class="ui-chart-card" data-chart-card="machines">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Machines</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="machines" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="machines" role="img" aria-label="Machines chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="machines"><i data-lucide="server" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+
+            {{ if not .IsProjectDetails }}
+            <div class="ui-chart-card" data-chart-card="labels">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="flex items-center gap-2 font-semibold">Labels <a href="settings#data" class="link text-xs font-normal">Manage</a></h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="labels" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="labels" role="img" aria-label="Labels chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="labels"><i data-lucide="tag" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+
+            <div class="ui-chart-card" data-chart-card="categories">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="flex items-center gap-1.5 font-semibold">Categories
+                        <span class="tooltip" data-tip="After the category chart was introduced as a new feature in March '24, you will have to run Settings → Danger Zone → Regenerate Summaries once to have your categories reflected properly."><i data-lucide="info" class="size-4 text-base-content/50"></i></span>
+                    </h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="categories" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="categories" role="img" aria-label="Categories chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="categories"><i data-lucide="sparkles" class="size-6 text-base-content/40"></i><span>No data</span></div>
+            </div>
+            {{ end }}
+
+            <div class="ui-chart-card md:col-span-2 xl:col-span-3" data-chart-card="timeline">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="font-semibold">Timeline</h2>
+                    <label class="flex items-center gap-1 text-xs text-base-content/60">Top
+                        <input type="number" min="1" data-top-n="timeline" class="input input-bordered input-xs w-16 text-center" value="10">
+                    </label>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="timeline" role="img" aria-label="Timeline chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="timeline">
+                    <i data-lucide="calendar-days" class="size-6 text-base-content/40"></i>
+                    {{ if lt .RangeDays 3 }}
+                    <span>Only available for intervals of at least 3 days</span>
+                    {{ else if gt .RangeDays 31 }}
+                    <span>Only available for intervals of at most 30 days</span>
+                    {{ else }}
+                    <span>No data</span>
+                    {{ end }}
+                </div>
+            </div>
+
+            <div class="ui-chart-card md:col-span-2 xl:col-span-3" data-chart-card="hourly">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <h2 class="flex items-center gap-1.5 font-semibold">Hourly Breakdown
+                        <span class="tooltip" data-tip="Only the last 24 hours within the selected interval are shown in this chart. Use Ctrl + wheel to zoom, hold and click to drag."><i data-lucide="info" class="size-4 text-base-content/50"></i></span>
+                    </h2>
+                </div>
+                <div class="relative ui-chart-canvas"><canvas data-chart="hourly" role="img" aria-label="Hourly breakdown chart"></canvas></div>
+                <div class="ui-empty hidden" data-empty="hourly">
+                    <i data-lucide="clock" class="size-6 text-base-content/40"></i>
+                    <span>No data — hourly breakdown is limited to the last 24 hours of the range and at most 200 segments.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-8" aria-labelledby="activity-heading">
+            <div class="mb-3 flex items-center gap-2">
+                <h2 id="activity-heading" class="text-lg font-semibold">Activity</h2>
+                <a id="ui-activity-open" href="api/activity/chart/{{ .SharedLoggedInViewModel.User.ID }}.svg" target="_blank" rel="noreferrer noopener" class="btn btn-ghost btn-xs gap-1 hidden">
+                    <i data-lucide="external-link" class="size-3.5"></i> Open
+                </a>
+            </div>
+            <p id="ui-activity-loading" class="text-sm text-base-content/60">Loading activity chart…</p>
+            <div id="ui-activity-chart" class="ui-card w-full overflow-x-auto p-4"></div>
+        </section>
+
+        {{ else }}
+        <section class="mx-auto max-w-2xl text-center">
+            <img src="assets/images/welcome.svg" width="200" alt="Welcome illustration" class="mx-auto">
+            <h2 class="mt-6 text-2xl font-bold">Welcome to Wakapi!</h2>
+            <p class="mt-2 text-sm text-base-content/70">
+                It looks like there is no data available for the specified time range. If you logged in to Wakapi for the first time, see the setup instructions below on how to get started.
+                Check out <a href="settings#integrations" class="link">Settings → Integrations</a> for instructions on how to use Wakapi and WakaTime in parallel.
+            </p>
+            {{ if gt .DataRetentionMonths 0 }}
+            <p class="mt-3 text-sm text-base-content/70">
+                By default, Wakapi will keep your coding activity for {{ .DataRetentionMonths }} months. Go to
+                <a href="settings#subscription" class="link">Settings → Subscription</a> for options.
+            </p>
+            {{ end }}
+
+            <div class="ui-card mt-8 p-5 text-left">
+                <h3 class="font-semibold">Setup Instructions</h3>
+                <ol class="mt-3 space-y-3 text-sm text-base-content/70">
+                    <li><strong>Step 1:</strong> Download the WakaTime plugin for your IDE — <a href="https://wakatime.com/plugins" target="_blank" rel="noreferrer noopener" class="link">wakatime.com/plugins</a></li>
+                    <li><strong>Step 2:</strong> Set your <code>~/.wakatime.cfg</code>:</li>
+                    <li><strong>Step 3:</strong> Start coding and check back here!</li>
+                </ol>
+                <div class="ui-code mt-4 relative">
+                    <button type="button" class="btn btn-ghost btn-xs absolute right-2 top-2 gap-1" data-copy="#ui-config-block" aria-label="Copy config">
+                        <i data-lucide="copy" class="size-3.5"></i>
+                    </button>
+                    <pre id="ui-config-block" class="whitespace-pre-wrap">[settings]
+api_url = {{ getPublicUrl }}{{ getBasePath }}/api
+api_key = {{ .ApiKey }}</pre>
+                </div>
+                <div class="mt-3 flex items-center gap-2 text-xs text-base-content/60">
+                    <span>API key</span>
+                    <span id="ui-api-key-value" class="font-mono">{{ .ApiKey }}</span>
+                    <button type="button" class="btn btn-ghost btn-xs gap-1" data-copy="#ui-api-key-value"><i data-lucide="copy" class="size-3.5"></i> Copy</button>
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <a href="setup" class="btn btn-primary btn-sm">Setup guide</a>
+                    <a href="settings#integrations" class="btn btn-outline btn-sm">Integrations</a>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+        <script>
+            window.__WAKAPI_UI_DATA__ = {
+                "userId": {{ .SharedLoggedInViewModel.User.ID | json }},
+                "hasData": {{ .SharedLoggedInViewModel.User.HasData }},
+                "isProjectDetails": {{ .IsProjectDetails }},
+                "projectFilter": {{ .GetProjectFilter | json }},
+                "rawQuery": {{ .RawQuery | json }},
+                "projects": {{ .Projects | json }},
+                "operatingSystems": {{ .OperatingSystems | json }},
+                "editors": {{ .Editors | json }},
+                "languages": {{ .Languages | json }},
+                "machines": {{ .Machines | json }},
+                "labels": {{ .Labels | json }},
+                "categories": {{ .Categories | json }},
+                "branches": {{ .Branches | json }},
+                "entities": {{ .Entities | json }},
+                "timelineStats": {{ .Timeline | json }},
+                "hourlyBreakdown": {{ .HourlyBreakdown | json }},
+                "hourlyBreakdownFromTime": {{ .HourlyBreakdownFrom | json }},
+                "hourlyBreakdownToTime": {{ .SummaryParams.To | json }},
+                "availableProjectNames": {{ .AvailableFilters.ProjectNames | json }},
+                "availableLanguageNames": {{ .AvailableFilters.LanguageNames | json }},
+                "availableMachineNames": {{ .AvailableFilters.MachineNames | json }},
+                "availableLabelNames": {{ .AvailableFilters.LabelNames | json }},
+                "availableCategoryNames": {{ .AvailableFilters.CategoryNames | json }},
+                "editorColors": {{ .EditorColors | json }},
+                "languageColors": {{ .LanguageColors | json }},
+                "osColors": {{ .OSColors | json }},
+                "avatarUrl": {{ .SharedLoggedInViewModel.User.AvatarURL avatarUrlTemplate | json }}
+            };
+        </script>
+        {{ end }}
+    </main>
+</div>
+{{ template "ui-foot.tpl.html" . }}
+</body>
+</html>

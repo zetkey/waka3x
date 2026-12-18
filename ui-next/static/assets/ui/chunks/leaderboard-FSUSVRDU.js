@@ -1,0 +1,1 @@
+import"./chunk-QHDNOTBI.js";function r(){document.querySelectorAll('a[role="tab"]').forEach(e=>{e.addEventListener("click",()=>{document.querySelectorAll('a[role="tab"]').forEach(t=>{t.classList.remove("tab-active"),t.removeAttribute("aria-selected")}),e.classList.add("tab-active"),e.setAttribute("aria-selected","true")})})}export{r as init};

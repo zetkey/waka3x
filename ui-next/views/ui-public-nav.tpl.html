@@ -1,0 +1,15 @@
+<header class="ui-topbar no-print">
+    <div class="ui-public-shell flex h-16 items-center justify-between gap-3 !py-0">
+        <a href="" class="flex items-center gap-3 shrink-0" aria-label="Wakapi home">
+            <img src="assets/images/logo.svg" width="110" height="42" alt="Wakapi">
+            <span class="ui-pill hidden sm:inline-flex badge-sm">Coding Statistics</span>
+        </a>
+        <nav class="flex items-center gap-1" aria-label="Main">
+            <a href="setup" class="btn btn-ghost btn-sm hidden md:inline-flex">Setup</a>
+            {{ if .LeaderboardEnabled }}<a href="leaderboard" class="btn btn-ghost btn-sm hidden md:inline-flex">Leaderboard</a>{{ end }}
+            <a href="imprint" class="btn btn-ghost btn-sm hidden md:inline-flex">Imprint</a>
+            {{ template "ui-theme-switcher.tpl.html" . }}
+            <a href="login" class="ui-btn-primary btn-sm">Login</a>
+        </nav>
+    </div>
+</header>
